@@ -1,0 +1,49 @@
+appId: com.newsradar.desktop
+# 运行时应用名（决定 userData 目录 %APPDATA%\news-radar-desktop）
+productName: news-radar-desktop
+copyright: Copyright © 2026 news-radar
+
+directories:
+  output: dist
+  buildResources: build
+
+# 只打包运行所需文件；node_modules / dist / _shots 一律不进包
+files:
+  - package.json
+  - src/**/*
+  - resources/**/*
+  - README.md
+  - "!**/*.map"
+  - "!**/*.md.bak"
+
+asar: true
+compression: normal
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: 选股王桌面版-${version}-${arch}.${ext}
+  verifyUpdateCodeSignature: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 选股王桌面版
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  # 安装包名单独指定，避免中文 productName 影响默认拼接
+  artifactName: 选股王桌面版-${version}-setup.${ext}
+
+portable:
+  artifactName: 选股王桌面版-${version}-portable.${ext}

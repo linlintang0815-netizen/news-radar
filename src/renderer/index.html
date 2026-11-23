@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>选股王桌面版</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="widget">
+      <header id="bar">
+        <span id="meta" class="meta">—</span>
+        <button id="btn-clickthrough" class="icon-btn" title="鼠标穿透（Ctrl+Alt+C）" type="button">⤢</button>
+        <button id="btn-add" class="icon-btn" title="管理自选" type="button">＋</button>
+        <button id="btn-hide" class="icon-btn" title="隐藏（Ctrl+Alt+F）" type="button">—</button>
+      </header>
+
+      <div id="scroll">
+        <table id="grid">
+          <colgroup id="cols"></colgroup>
+          <thead>
+            <tr id="head-row"></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+
+        <div id="empty" class="empty">
+          <p id="empty-line" class="empty-line"></p>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

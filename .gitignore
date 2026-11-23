@@ -1,0 +1,7 @@
+node_modules/
+dist/
+_shots/
+_probe/
+_srvtmp/
+*.log
+*.tmp

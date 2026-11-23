@@ -1,0 +1,736 @@
+'use strict';
+
+/**
+ * 选股王桌面版 —— 主进程
+ *
+ * 职责：单实例锁 / 托盘 / 全局快捷键 / 开机自启 / 置顶透明浮窗 / 窗口位置持久化 /
+ *       行情刷新循环 / 代码表与自选的 IPC / 任务栏行情条（第二个窗口）。
+ *
+ * 数据源全部直连（腾讯 qt.gtimg.cn，备用新浪 hq.sinajs.cn），不经过任何自建服务器。
+ *
+ * 透明度：整窗 win.setOpacity(config.opacity)，只作用于浮窗。
+ *         任务栏行情条保持不透明（贴在任务栏上，必须可读）。
+ */
+
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  globalShortcut,
+  ipcMain,
+  nativeImage,
+  screen,
+} = require('electron');
+const path = require('path');
+
+const configStore = require('./main/config-store');
+const codetable = require('./main/codetable');
+const quotes = require('./main/quotes');
+const taskbar = require('./main/taskbar');
+
+const APP_TITLE = '选股王桌面版';
+const APP_USER_MODEL_ID = 'com.newsradar.desktop';
+const HOTKEY_TOGGLE = 'Control+Alt+F';
+const HOTKEY_CLICKTHROUGH = 'Control+Alt+C';
+
+/*
+ * 宽度目标来自 `_spec/ui-align-stockwidget.md` 第 7 节：
+ * 用户明确反馈「UI 太大了」，实测旧版 451/456px 对 3 列过宽
+ * （StockWidget 实机整窗只有 271px）。基准 300px，每多一列 +86px。
+ */
+const WIDGET_BASE_WIDTH = 300;
+const WIDGET_COL_WIDTH = 86;
+const WIDGET_MIN_WIDTH = 260;
+const WIDGET_DEFAULT_HEIGHT = 360;
+const WIDGET_MIN_HEIGHT = 190;
+const WIDGET_MAX_HEIGHT = 720;
+
+/** 透明度档位（0.2–1.0）。50% 以下会明显影响可读性，所以最低给到 50%。 */
+const OPACITY_CHOICES = [1, 0.94, 0.9, 0.8, 0.7, 0.5];
+
+const TASKBAR_EDGE_LABELS = {
+  auto: '自动（按任务栏位置）',
+  top: '上',
+  bottom: '下',
+  left: '左',
+  right: '右',
+};
+
+const PRELOAD = path.join(__dirname, 'preload.js');
+const RENDERER_DIR = path.join(__dirname, 'renderer');
+
+const TASKBAR_DEPS = {
+  preloadPath: PRELOAD,
+  rendererDir: RENDERER_DIR,
+  push: () => pushToTaskbar(),
+};
+
+let config = null;
+let widget = null;
+let manageWindow = null;
+let tray = null;
+let refreshTimer = null;
+let refreshing = false;
+let clickThrough = false;
+let alwaysOnTop = true;
+let lastPayload = { quotes: [], error: null, at: null, missing: [] };
+let lastTaskbarPayload = { quotes: [], error: null, at: null, missing: [] };
+let boundsSaveTimer = null;
+
+// ---------------------------------------------------------------- 单实例锁
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    showWidget();
+  });
+  whenReady();
+}
+
+function whenReady() {
+  app.setAppUserModelId(APP_USER_MODEL_ID);
+  // Electron 45 已移除 app.setQuitOnLastWindowClosed()：只要订阅了 window-all-closed，
+  // 是否退出就完全由我们决定。这里什么都不做 = 托盘常驻，关窗不退出。
+  app.on('window-all-closed', () => {
+    /* 托盘常驻：关闭最后一个窗口后进程继续存活 */
+  });
+
+  app.whenReady().then(() => {
+    config = configStore.load();
+    const loaded = codetable.load();
+    if (loaded.problems && loaded.problems.length) {
+      console.warn('[codetable] 部分代码表加载失败：', loaded.problems);
+    }
+    console.log(`[codetable] 已加载 ${loaded.count} 条代码`);
+
+    createWidget();
+    createTray();
+    registerHotkeys();
+    applyStartOnBoot();
+
+    clickThrough = Boolean(config.clickThrough);
+    alwaysOnTop = true;
+    applyClickThrough();
+    applyOpacity();
+    if (config.hidden) widget.hide();
+    else widget.show();
+
+    applyTaskbar();
+
+    startRefresh();
+
+    // 任务栏条需要跟随显示器变化（拔插显示器、改分辨率、任务栏换边）
+    for (const evt of ['display-added', 'display-removed', 'display-metrics-changed']) {
+      screen.on(evt, () => {
+        if (config && config.taskbar && config.taskbar.enabled) {
+          taskbar.reposition(config);
+          pushToTaskbar();
+        }
+      });
+    }
+
+    if (process.env.NR_CAPTURE === '1') {
+      const capture = require('./main/capture');
+      capture.run({
+        app,
+        getWidget: () => widget,
+        getManage: () => manageWindow,
+        getTaskbar: () => taskbar.getWindow(),
+        getConfig: () => config,
+        setConfig: (patch) => {
+          config = configStore.patch(config, patch);
+          onConfigChanged(patch);
+          pushConfig();
+          return config;
+        },
+        openManage: () => openManage(true),
+        showWidget: () => showWidget(),
+        hideWidget: () => hideWidget(),
+        setClickThrough: (v) => setClickThrough(v),
+        refreshNow: () => refreshNow(),
+        pushQuotes: () => pushQuotes(),
+        taskbarExpected: () => taskbar.expectedBounds(config),
+        taskbarDescribe: () => taskbar.describe(config),
+        codetable,
+        quotes,
+      });
+    }
+  });
+
+  app.on('before-quit', () => {
+    saveBounds();
+  });
+}
+
+// ---------------------------------------------------------------- 浮窗
+function resolveBounds() {
+  const fallback = { x: null, y: null };
+  const display = screen.getPrimaryDisplay();
+  const area = display.workArea;
+  // 宽度由列数决定，不再沿用历史保存值：旧版按 440/456px 存的 bounds 对 3 列明显过宽。
+  const cols = Array.isArray(config.columns) && config.columns.length ? config.columns.length : 3;
+  const width = Math.max(WIDGET_MIN_WIDTH, WIDGET_BASE_WIDTH + WIDGET_COL_WIDTH * (cols - 3));
+  const height = config.bounds && config.bounds.height ? config.bounds.height : WIDGET_DEFAULT_HEIGHT;
+  const x = config.bounds && Number.isFinite(config.bounds.x) ? config.bounds.x : area.x + area.width - width - 24;
+  const y = config.bounds && Number.isFinite(config.bounds.y) ? config.bounds.y : area.y + 24;
+  return { x, y, width, height, area, fallback };
+}
+
+function createWidget() {
+  const b = resolveBounds();
+  widget = new BrowserWindow({
+    x: b.x,
+    y: b.y,
+    width: b.width,
+    height: b.height,
+    minWidth: WIDGET_MIN_WIDTH,
+    minHeight: WIDGET_MIN_HEIGHT,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    // Windows 在 roundedCorners:false + transparent 时会自己补一圈直角边框，
+    // 再叠 CSS 圆角会出现「双重边框 / 白边」，所以这里保持 false，圆角交给 CSS。
+    roundedCorners: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
+  });
+  widget.setAlwaysOnTop(true, 'screen-saver');
+  widget.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  widget.loadFile(path.join(RENDERER_DIR, 'index.html'));
+
+  widget.on('move', scheduleBoundsSave);
+  widget.on('closed', () => {
+    widget = null;
+  });
+  widget.webContents.on('did-finish-load', () => {
+    pushConfig();
+    pushQuotes();
+  });
+}
+
+function getWidget() {
+  return widget && !widget.isDestroyed() ? widget : null;
+}
+
+/** 透明度：整窗 setOpacity。范围 0.2–1，落在 config.opacity 上。 */
+function applyOpacity() {
+  const win = getWidget();
+  if (!win) return;
+  const value = Number(config && config.opacity);
+  const opacity = Number.isFinite(value) ? Math.min(1, Math.max(0.2, value)) : 0.94;
+  try {
+    win.setOpacity(opacity);
+  } catch (err) {
+    console.warn('[opacity] setOpacity 失败：', err);
+  }
+}
+
+function showWidget() {
+  const win = getWidget();
+  if (!win) return;
+  if (win.isVisible()) {
+    win.hide();
+    config = configStore.patch(config, { hidden: true });
+    pushConfig();
+    return;
+  }
+  win.show();
+  win.focus();
+  config = configStore.patch(config, { hidden: false });
+  pushConfig();
+  refreshNow();
+}
+
+function hideWidget() {
+  const win = getWidget();
+  if (!win) return;
+  win.hide();
+  config = configStore.patch(config, { hidden: true });
+  pushConfig();
+}
+
+function setAlwaysOnTop(value) {
+  alwaysOnTop = Boolean(value);
+  const win = getWidget();
+  if (!win) return;
+  win.setAlwaysOnTop(alwaysOnTop, alwaysOnTop ? 'screen-saver' : 'normal');
+  rebuildTrayMenu();
+}
+
+/** 按配置应用鼠标穿透状态（启动时调用） */
+function applyClickThrough() {
+  const win = getWidget();
+  if (!win) return;
+  if (clickThrough) win.setIgnoreMouseEvents(true, { forward: true });
+  else win.setIgnoreMouseEvents(false);
+}
+
+/** 鼠标穿透。穿透时窗口无法被点击，只能从托盘菜单或 Ctrl+Alt+C 退出。 */
+function setClickThrough(value) {
+  clickThrough = Boolean(value);
+  const win = getWidget();
+  if (win) {
+    if (clickThrough) win.setIgnoreMouseEvents(true, { forward: true });
+    else win.setIgnoreMouseEvents(false);
+  }
+  config = configStore.patch(config, { clickThrough });
+  rebuildTrayMenu();
+  pushConfig();
+}
+
+// ---------------------------------------------------------------- 任务栏行情条
+function applyTaskbar() {
+  const tb = (config && config.taskbar) || {};
+  if (!tb.enabled) {
+    taskbar.destroy();
+    return;
+  }
+  if (!taskbar.getWindow()) taskbar.create(TASKBAR_DEPS, config);
+  else taskbar.reposition(config);
+  pushToTaskbar();
+}
+
+function pushToTaskbar() {
+  const win = taskbar.getWindow();
+  if (!win || win.isDestroyed()) return;
+  win.webContents.send('taskbar', {
+    config,
+    edge: taskbar.currentEdge(),
+    quotes: lastTaskbarPayload.quotes || [],
+    at: lastTaskbarPayload.at,
+    error: lastTaskbarPayload.error,
+    missing: lastTaskbarPayload.missing || [],
+  });
+}
+
+// ---------------------------------------------------------------- 托盘
+function createTray() {
+  const iconPath = path.join(__dirname, '..', 'build', 'tray.ico');
+  let image;
+  try {
+    image = nativeImage.createFromPath(iconPath);
+    if (image.isEmpty()) image = nativeImage.createEmpty();
+  } catch (_) {
+    image = nativeImage.createEmpty();
+  }
+  tray = new Tray(image);
+  tray.setToolTip(`${APP_TITLE}（${HOTKEY_TOGGLE} 显示/隐藏，${HOTKEY_CLICKTHROUGH} 鼠标穿透）`);
+  rebuildTrayMenu();
+  tray.on('click', () => showWidget());
+}
+
+function rebuildTrayMenu() {
+  if (!tray) return;
+  const tb = (config && config.taskbar) || {};
+  const opacity = Number(config && config.opacity);
+  const menu = Menu.buildFromTemplate([
+    { label: `显示 / 隐藏（${HOTKEY_TOGGLE}）`, click: () => showWidget() },
+    { label: '管理自选…', click: () => openManage() },
+    { type: 'separator' },
+    {
+      label: '鼠标穿透（点击穿到下层窗口）',
+      type: 'checkbox',
+      checked: clickThrough,
+      click: (item) => setClickThrough(item.checked),
+    },
+    {
+      label: '置顶显示',
+      type: 'checkbox',
+      checked: alwaysOnTop,
+      click: (item) => setAlwaysOnTop(item.checked),
+    },
+    {
+      label: '开机自启',
+      type: 'checkbox',
+      checked: Boolean(config && config.startOnBoot),
+      click: (item) => setStartOnBoot(item.checked),
+    },
+    {
+      label: '透明度',
+      submenu: OPACITY_CHOICES.map((value) => ({
+        label: `${Math.round(value * 100)}%`,
+        type: 'radio',
+        checked: Number.isFinite(opacity) && Math.abs(opacity - value) < 0.005,
+        click: () => updateConfig({ opacity: value }),
+      })),
+    },
+    { type: 'separator' },
+    {
+      label: '任务栏行情条',
+      type: 'checkbox',
+      checked: Boolean(tb.enabled),
+      click: (item) => updateConfig({ taskbar: Object.assign({}, tb, { enabled: item.checked }) }),
+    },
+    {
+      label: '贴哪条边',
+      submenu: ['auto', 'top', 'bottom', 'left', 'right'].map((edge) => ({
+        label: TASKBAR_EDGE_LABELS[edge],
+        type: 'radio',
+        checked: tb.edge === edge,
+        click: () => updateConfig({ taskbar: Object.assign({}, tb, { edge }) }),
+      })),
+    },
+    {
+      label: '行情条内容',
+      submenu: [
+        {
+          label: '主要指数',
+          type: 'radio',
+          checked: tb.source !== 'watch',
+          click: () => updateConfig({ taskbar: Object.assign({}, tb, { source: 'index' }) }),
+        },
+        {
+          label: '我的自选',
+          type: 'radio',
+          checked: tb.source === 'watch',
+          click: () => updateConfig({ taskbar: Object.assign({}, tb, { source: 'watch' }) }),
+        },
+      ],
+    },
+    {
+      label: '行情条条目数',
+      submenu: [3, 5, 8, 12].map((n) => ({
+        label: `${n} 条`,
+        type: 'radio',
+        checked: tb.count === n,
+        click: () => updateConfig({ taskbar: Object.assign({}, tb, { count: n }) }),
+      })),
+    },
+    {
+      label: '行情条横向滚动',
+      type: 'checkbox',
+      checked: tb.scroll !== false,
+      click: (item) => updateConfig({ taskbar: Object.assign({}, tb, { scroll: item.checked }) }),
+    },
+    { type: 'separator' },
+    {
+      label: '刷新间隔',
+      submenu: [1000, 2000, 3000, 5000].map((ms) => ({
+        label: `${ms / 1000} 秒`,
+        type: 'radio',
+        checked: Boolean(config) && config.refreshMs === ms,
+        click: () => updateConfig({ refreshMs: ms }),
+      })),
+    },
+    { type: 'separator' },
+    {
+      label: '退出',
+      click: () => {
+        saveBounds();
+        app.quit();
+      },
+    },
+  ]);
+  tray.setContextMenu(menu);
+}
+
+// ---------------------------------------------------------------- 快捷键
+function registerHotkeys() {
+  const okToggle = globalShortcut.register(HOTKEY_TOGGLE, () => showWidget());
+  const okClick = globalShortcut.register(HOTKEY_CLICKTHROUGH, () => setClickThrough(!clickThrough));
+  if (!okToggle) console.warn(`[hotkey] 注册失败：${HOTKEY_TOGGLE}`);
+  if (!okClick) console.warn(`[hotkey] 注册失败：${HOTKEY_CLICKTHROUGH}`);
+}
+
+function hotkeysState() {
+  return {
+    toggle: HOTKEY_TOGGLE,
+    clickThrough: HOTKEY_CLICKTHROUGH,
+    toggleRegistered: globalShortcut.isRegistered(HOTKEY_TOGGLE),
+    clickThroughRegistered: globalShortcut.isRegistered(HOTKEY_CLICKTHROUGH),
+  };
+}
+
+// ---------------------------------------------------------------- 开机自启
+function applyStartOnBoot() {
+  try {
+    const settings = { openAtLogin: Boolean(config.startOnBoot), openAsHidden: false };
+    // 开发模式下 process.execPath 是 electron.exe，需要显式给出应用目录参数
+    settings.path = process.execPath;
+    settings.args = [path.join(__dirname, '..')];
+    app.setLoginItemSettings(settings);
+    return true;
+  } catch (err) {
+    console.warn('[login-item] 设置失败：', err);
+    return false;
+  }
+}
+
+function setStartOnBoot(value) {
+  config = configStore.patch(config, { startOnBoot: Boolean(value) });
+  applyStartOnBoot();
+  rebuildTrayMenu();
+}
+
+// ---------------------------------------------------------------- 配置变更
+function updateConfig(patch) {
+  config = configStore.patch(config, patch);
+  onConfigChanged(patch);
+  pushConfig();
+  return config;
+}
+
+function onConfigChanged(patch) {
+  if (!patch || typeof patch !== 'object') return;
+  if (Object.prototype.hasOwnProperty.call(patch, 'refreshMs')) startRefresh();
+  if (Object.prototype.hasOwnProperty.call(patch, 'opacity')) {
+    applyOpacity();
+    rebuildTrayMenu();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'taskbar')) {
+    applyTaskbar();
+    rebuildTrayMenu();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'clickThrough')) {
+    clickThrough = Boolean(config.clickThrough);
+    const win = getWidget();
+    if (win) {
+      if (clickThrough) win.setIgnoreMouseEvents(true, { forward: true });
+      else win.setIgnoreMouseEvents(false);
+    }
+    rebuildTrayMenu();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'startOnBoot')) {
+    applyStartOnBoot();
+    rebuildTrayMenu();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'hidden')) {
+    if (config.hidden) {
+      const win = getWidget();
+      if (win) win.hide();
+    } else {
+      showWidget();
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 持久化
+function saveBounds() {
+  const win = getWidget();
+  if (!win) return;
+  try {
+    const bounds = win.getBounds();
+    config = configStore.patch(config, { bounds });
+  } catch (err) {
+    console.warn('[bounds] 保存失败：', err);
+  }
+}
+
+function scheduleBoundsSave() {
+  if (boundsSaveTimer) clearTimeout(boundsSaveTimer);
+  boundsSaveTimer = setTimeout(saveBounds, 350);
+}
+
+function applyContentHeight(height) {
+  const win = getWidget();
+  if (!win) return;
+  const next = Math.round(Number(height) || 0);
+  if (!Number.isFinite(next) || next <= 0) return;
+  const area = screen.getDisplayNearestPoint(win.getBounds()).workArea;
+  const max = Math.min(WIDGET_MAX_HEIGHT, Math.max(WIDGET_MIN_HEIGHT, area.height - 16));
+  const clamped = Math.min(Math.max(next, WIDGET_MIN_HEIGHT), max);
+  const bounds = win.getBounds();
+  if (Math.abs(bounds.height - clamped) < 2) return;
+  win.setBounds({ x: bounds.x, y: bounds.y, width: bounds.width, height: clamped });
+}
+
+// ---------------------------------------------------------------- 行情刷新
+function resolveEntries() {
+  if (!config || !config.codes.length) return [];
+  const map = codetable.lookup(config.codes);
+  return config.codes.map((key) => map.get(key)).filter(Boolean);
+}
+
+/** 任务栏行情条的数据来源：主要指数或我的自选。 */
+function resolveTaskbarEntries() {
+  const tb = (config && config.taskbar) || {};
+  const count = Math.max(1, Math.min(20, Number(tb.count) || 5));
+  let entries;
+  if (tb.source === 'watch') {
+    entries = resolveEntries();
+  } else {
+    const map = codetable.lookup(taskbar.INDEX_KEYS);
+    entries = taskbar.INDEX_KEYS.map((key) => map.get(key)).filter(Boolean);
+  }
+  return entries.slice(0, count);
+}
+
+async function refreshNow() {
+  if (refreshing) return lastPayload;
+  refreshing = true;
+  const at = new Date().toISOString();
+  try {
+    const watchEntries = resolveEntries();
+    const taskbarEntries = resolveTaskbarEntries();
+    // 合并成一次请求，避免「浮窗 + 任务栏条」双倍流量
+    const mergedMap = new Map();
+    for (const entry of [...watchEntries, ...taskbarEntries]) {
+      if (!mergedMap.has(entry.key)) mergedMap.set(entry.key, entry);
+    }
+    const merged = [...mergedMap.values()];
+
+    if (!merged.length) {
+      lastPayload = { quotes: [], error: null, at, missing: [] };
+      lastTaskbarPayload = { quotes: [], error: null, at, missing: [] };
+    } else {
+      const result = await quotes.fetchQuotes(merged, { timeoutMs: 5000 });
+      const byKey = new Map((result.quotes || []).map((q) => [q.key, q]));
+      const pick = (entries) => entries.map((e) => byKey.get(e.key)).filter(Boolean);
+      lastPayload = {
+        quotes: pick(watchEntries),
+        error: result.error,
+        at,
+        missing: result.missing,
+      };
+      lastTaskbarPayload = {
+        quotes: pick(taskbarEntries),
+        error: result.error,
+        at,
+        missing: result.missing,
+      };
+    }
+  } catch (err) {
+    console.warn('[quotes] 刷新异常：', err);
+    const message = `行情刷新异常：${err && err.message ? err.message : err}`;
+    lastPayload = { quotes: lastPayload.quotes || [], error: message, at, missing: [] };
+    lastTaskbarPayload = {
+      quotes: lastTaskbarPayload.quotes || [],
+      error: message,
+      at,
+      missing: [],
+    };
+  } finally {
+    refreshing = false;
+  }
+  pushQuotes();
+  pushToTaskbar();
+  return lastPayload;
+}
+
+function startRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  const ms = config && Number.isFinite(config.refreshMs) ? config.refreshMs : 2000;
+  refreshTimer = setInterval(() => {
+    refreshNow();
+  }, ms);
+  if (typeof refreshTimer.unref === 'function') refreshTimer.unref();
+  refreshNow();
+}
+
+function pushQuotes() {
+  const win = getWidget();
+  if (win) win.webContents.send('quotes', lastPayload);
+  if (manageWindow && !manageWindow.isDestroyed()) {
+    manageWindow.webContents.send('quotes', lastPayload);
+  }
+}
+
+function pushConfig() {
+  const win = getWidget();
+  if (win) win.webContents.send('config', config);
+  if (manageWindow && !manageWindow.isDestroyed()) {
+    manageWindow.webContents.send('config', config);
+  }
+}
+
+// ---------------------------------------------------------------- 管理窗口
+function openManage(force) {
+  if (manageWindow && !manageWindow.isDestroyed()) {
+    manageWindow.focus();
+    if (force) manageWindow.show();
+    return;
+  }
+  manageWindow = new BrowserWindow({
+    width: 660,
+    height: 580,
+    title: `管理自选 - ${APP_TITLE}`,
+    autoHideMenuBar: true,
+    minimizable: false,
+    maximizable: false,
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
+  });
+  manageWindow.loadFile(path.join(RENDERER_DIR, 'manage.html'));
+  console.log(`[manage] 已创建窗口 id=${manageWindow.id}`);
+  manageWindow.on('close', () => console.warn('[manage] close 事件'));
+  manageWindow.on('closed', () => {
+    console.warn('[manage] 窗口已关闭');
+    manageWindow = null;
+  });
+}
+
+// ---------------------------------------------------------------- IPC
+function ipcInit() {
+  ipcMain.handle('config:get', () => config);
+  ipcMain.handle('config:patch', (_event, patch) => updateConfig(patch || {}));
+  ipcMain.handle('codetable:search', (_event, query, limit) =>
+    codetable.search(String(query == null ? '' : query), limit),
+  );
+  ipcMain.handle('codetable:lookup', (_event, keys) => {
+    const map = codetable.lookup(keys || []);
+    return [...map.values()];
+  });
+  ipcMain.handle('quotes:refresh', () => refreshNow());
+  ipcMain.handle('manage:open', () => {
+    openManage(true);
+    return true;
+  });
+  ipcMain.handle('widget:hide', () => {
+    hideWidget();
+    return true;
+  });
+  ipcMain.handle('clickthrough:set', (_event, value) => {
+    setClickThrough(value);
+    return clickThrough;
+  });
+  ipcMain.handle('debug:state', () => {
+    const win = getWidget();
+    return {
+      title: APP_TITLE,
+      platform: process.platform,
+      isPackaged: app.isPackaged,
+      userData: app.getPath('userData'),
+      configPath: configStore.configPath(),
+      config,
+      clickThrough,
+      alwaysOnTop,
+      hotkeys: hotkeysState(),
+      tray: Boolean(tray && !tray.isDestroyed()),
+      widget: Boolean(win),
+      widgetAlwaysOnTop: win ? win.isAlwaysOnTop() : null,
+      widgetVisible: win ? win.isVisible() : null,
+      widgetBounds: win ? win.getBounds() : null,
+      widgetOpacity: win ? win.getOpacity() : null,
+      taskbar: taskbar.describe(config),
+      codetableCount: codetable.getRecords().length,
+      versions: {
+        electron: process.versions.electron,
+        chrome: process.versions.chrome,
+        node: process.versions.node,
+      },
+    };
+  });
+  ipcMain.on('widget:content-height', (_event, height) => applyContentHeight(height));
+}
+
+// ipcInit 需要在窗口创建前注册，这里提前调用（不依赖窗口）
+ipcInit();

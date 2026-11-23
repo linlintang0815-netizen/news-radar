@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-P"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>管理自选 - 选股王桌面版</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="manage">
+      <header>
+        <h1>管理自选</h1>
+        <span class="hint">支持代码 / 名称 / 拼音首字母，例如 600000、浦发、pfyh</span>
+      </header>
+
+      <input id="q" type="text" placeholder="搜索代码或名称…" autocomplete="off" spellcheck="false" />
+
+      <div id="settings">
+        <span class="set-title">浮窗显示列</span>
+        <label class="chk"><input type="checkbox" data-col="name" />名称</label>
+        <label class="chk"><input type="checkbox" data-col="price" />现价</label>
+        <label class="chk"><input type="checkbox" data-col="change" />涨跌</label>
+        <label class="chk"><input type="checkbox" data-col="changePct" />涨幅</label>
+        <label class="chk"><input type="checkbox" data-col="volume" />成交量</label>
+        <label class="chk"><input type="checkbox" data-col="amount" />成交额</label>
+
+        <span class="set-title">显示</span>
+        <label class="chk"><input type="checkbox" data-setting="marketTag" />市场标签</label>
+        <label class="chk"><input type="checkbox" data-setting="unicolor" />统一颜色</label>
+        <label class="chk"><input type="checkbox" data-setting="grid" />网格线</label>
+
+        <span class="set-title">字号</span>
+        <select id="font-size">
+          <option value="10">10px</option>
+          <option value="11">11px</option>
+          <option value="12">12px</option>
+          <option value="13">13px</option>
+        </select>
+
+        <span class="set-title">面板底色</span>
+        <span class="bg-group">
+          <label class="chk">R <input type="number" data-bg="r" min="0" max="255" /></label>
+          <label class="chk">G <input type="number" data-bg="g" min="0" max="255" /></label>
+          <label class="chk">B <input type="number" data-bg="b" min="0" max="255" /></label>
+          <label class="chk">A <input type="number" data-bg="a" min="1" max="255" /></label>
+        </span>
+      </div>
+
+      <div id="panes">
+        <section class="pane" id="results">
+          <h2>搜索结果 <span id="resultCount"></span></h2>
+          <div class="body" id="resultList"></div>
+        </section>
+        <section class="pane" id="watchpane">
+          <h2>我的自选 <span id="watchCount"></span></h2>
+          <div class="body" id="watchList"></div>
+        </section>
+      </div>
+    </div>
+    <script src="manage.js"></script>
+  </body>
+</html>

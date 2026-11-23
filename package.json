@@ -1,0 +1,22 @@
+{
+  "name": "news-radar-desktop",
+  "productName": "news-radar-desktop",
+  "version": "0.1.0",
+  "description": "选股王桌面版：置顶透明浮窗盯盘 + 多市场代码表（数据源直连，不依赖服务端）",
+  "main": "src/main.js",
+  "author": "news-radar",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir",
+    "icon": "python scripts/make_icon.py",
+    "probe": "node scripts/probe-quotes.mjs",
+    "capture": "node scripts/capture.cjs",
+    "flatten": "python scripts/flatten_shots.py"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,230 @@
+'use strict';
+
+/**
+ * 本地配置持久化：%APPDATA%/news-radar-desktop/config.json
+ *
+ * 写入用「临时文件 + rename」原子替换，避免写一半被杀掉留下坏 JSON。
+ * 配置结构见 DEFAULTS；缺字段自动补默认值。
+ *
+ * 版本 3：UI 对齐 StockWidget —— 面板底色 panelBg、整窗透明度默认 0.90、
+ *         unicolor / grid / marketTag 开关、字号 fontSize。
+ * 版本 2：新增 columns（浮窗显示列）、taskbar（任务栏行情条）。
+ * 版本 1：opacity 上限/下限从 0.5–1 放宽到 0.2–1（用户点名要透明度调整）。
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { app } = require('electron');
+
+const CONFIG_VERSION = 3;
+
+/** 浮窗可用的显示列，顺序即默认顺序 */
+const COLUMN_KEYS = Object.freeze(['name', 'price', 'change', 'changePct', 'volume', 'amount']);
+const DEFAULT_COLUMNS = Object.freeze(['name', 'price', 'changePct']);
+
+const TASKBAR_EDGES = Object.freeze(['auto', 'top', 'bottom', 'left', 'right']);
+
+/** 浮窗字号（px），对应 StockWidget 的 font_size（pt） */
+const MIN_FONT_SIZE = 10;
+const MAX_FONT_SIZE = 13;
+
+const DEFAULTS = Object.freeze({
+  version: CONFIG_VERSION,
+  /** 自选代码键列表，例如 ["sh600000", "hk00700"] */
+  codes: [],
+  /** 浮窗位置与尺寸 { x, y, width, height } */
+  bounds: null,
+  /** 刷新间隔（毫秒），默认 2s */
+  refreshMs: 2000,
+  /** 鼠标穿透（点击穿透）状态 */
+  clickThrough: false,
+  /** 开机自启 */
+  startOnBoot: false,
+  /** 启动时是否隐藏浮窗 */
+  hidden: false,
+  /** 浮窗不透明度 0.2 - 1（整窗 setOpacity），StockWidget 默认 90% */
+  opacity: 0.9,
+  /** 浮窗显示的列 id 列表 */
+  columns: DEFAULT_COLUMNS.slice(),
+  /**
+   * 面板底色 rgba 四分量。StockWidget 把它和整窗透明度分开调
+   * （bg 默认 {r:0,g:0,b:0,a:191} = 75% 黑，widget.py:236）。
+   */
+  panelBg: { r: 0, g: 0, b: 0, a: 191 },
+  /** 统一颜色：true = 所有指标用文字色；false = 按涨跌着色（选股王既有预期） */
+  unicolor: false,
+  /** 显示网格线（StockWidget grid_visible 默认 False） */
+  grid: false,
+  /** 显示市场标签（纯文字灰小字，不做底色 chip） */
+  marketTag: false,
+  /** 浮窗字号 px，10 - 13，默认 12 */
+  fontSize: 12,
+  /** 任务栏行情条 */
+  taskbar: {
+    /** 开关 */
+    enabled: false,
+    /** 贴哪条边：auto | top | bottom | left | right */
+    edge: 'auto',
+    /** 内容来源：index（主要指数）| watch（我的自选） */
+    source: 'index',
+    /** 条目数 */
+    count: 5,
+    /** 超出宽度时自动横向滚动 */
+    scroll: true,
+    /** 沿边长度（px），0 = 铺满可用区 */
+    width: 0,
+    /** 目标显示器 id，null = 主显示器 */
+    displayId: null,
+  },
+});
+
+function configPath() {
+  if (process.env.NR_CONFIG_PATH) return process.env.NR_CONFIG_PATH;
+  return path.join(app.getPath('userData'), 'config.json');
+}
+
+function sanitizeCodes(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of value) {
+    const key = typeof item === 'string' ? item.trim() : '';
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+function sanitizeBounds(value) {
+  if (!value || typeof value !== 'object') return null;
+  const num = (v) => (Number.isFinite(v) ? Math.round(v) : null);
+  const x = num(value.x);
+  const y = num(value.y);
+  const width = num(value.width);
+  const height = num(value.height);
+  if (x === null || y === null || width === null || height === null) return null;
+  if (width < 200 || height < 120) return null;
+  return { x, y, width, height };
+}
+
+function sanitizePanelBg(value) {
+  const src = value && typeof value === 'object' ? value : {};
+  const base = DEFAULTS.panelBg;
+  const channel = (v, fallback) =>
+    Number.isFinite(v) ? Math.min(255, Math.max(0, Math.round(v))) : fallback;
+  return {
+    r: channel(src.r, base.r),
+    g: channel(src.g, base.g),
+    b: channel(src.b, base.b),
+    // StockWidget 的 MIN_BG_ALPHA_PCT = 1（view_options.py:9），不允许全透明面板
+    a: Number.isFinite(src.a) ? Math.min(255, Math.max(1, Math.round(src.a))) : base.a,
+  };
+}
+
+function sanitizeFontSize(value) {
+  return Number.isFinite(value)
+    ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(value)))
+    : DEFAULTS.fontSize;
+}
+
+function sanitizeColumns(value) {
+  if (!Array.isArray(value)) return DEFAULT_COLUMNS.slice();
+  const seen = new Set();
+  const out = [];
+  for (const item of value) {
+    const key = typeof item === 'string' ? item.trim() : '';
+    if (!COLUMN_KEYS.includes(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  if (!out.includes('name')) out.unshift('name');
+  if (out.length < 2 || !out.includes('price')) out.push('price');
+  return out.slice(0, COLUMN_KEYS.length);
+}
+
+function sanitizeTaskbar(value) {
+  const src = value && typeof value === 'object' ? value : {};
+  const base = DEFAULTS.taskbar;
+  return {
+    enabled: Boolean(src.enabled),
+    edge: TASKBAR_EDGES.includes(src.edge) ? src.edge : base.edge,
+    source: src.source === 'watch' ? 'watch' : base.source,
+    count: Number.isFinite(src.count)
+      ? Math.min(20, Math.max(1, Math.round(src.count)))
+      : base.count,
+    scroll: src.scroll !== false,
+    width: Number.isFinite(src.width) ? Math.max(0, Math.round(src.width)) : 0,
+    displayId: Number.isFinite(src.displayId) ? src.displayId : null,
+  };
+}
+
+function normalize(raw) {
+  const cfg = Object.assign({}, DEFAULTS, raw && typeof raw === 'object' ? raw : {});
+  cfg.version = CONFIG_VERSION;
+  cfg.codes = sanitizeCodes(cfg.codes);
+  cfg.bounds = sanitizeBounds(cfg.bounds);
+  cfg.refreshMs = Number.isFinite(cfg.refreshMs)
+    ? Math.min(60000, Math.max(500, Math.round(cfg.refreshMs)))
+    : DEFAULTS.refreshMs;
+  cfg.clickThrough = Boolean(cfg.clickThrough);
+  cfg.startOnBoot = Boolean(cfg.startOnBoot);
+  cfg.hidden = Boolean(cfg.hidden);
+  cfg.opacity = Number.isFinite(cfg.opacity)
+    ? Math.min(1, Math.max(0.2, cfg.opacity))
+    : DEFAULTS.opacity;
+  cfg.columns = sanitizeColumns(cfg.columns);
+  cfg.panelBg = sanitizePanelBg(cfg.panelBg);
+  cfg.unicolor = Boolean(cfg.unicolor);
+  cfg.grid = Boolean(cfg.grid);
+  cfg.marketTag = Boolean(cfg.marketTag);
+  cfg.fontSize = sanitizeFontSize(cfg.fontSize);
+  cfg.taskbar = sanitizeTaskbar(cfg.taskbar);
+  return cfg;
+}
+
+function load() {
+  const file = configPath();
+  try {
+    const raw = fs.readFileSync(file, 'utf8');
+    return normalize(JSON.parse(raw));
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') {
+      // 配置文件损坏时不要直接抛掉：退化为默认配置，另存一份损坏文件以便排查。
+      try {
+        fs.renameSync(file, `${file}.broken-${Date.now()}`);
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    return normalize(null);
+  }
+}
+
+function save(cfg) {
+  const file = configPath();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  const body = JSON.stringify(normalize(cfg), null, 2);
+  fs.writeFileSync(tmp, body, 'utf8');
+  fs.renameSync(tmp, file);
+  return cfg;
+}
+
+function patch(cfg, changes) {
+  const next = normalize(Object.assign({}, cfg, changes));
+  return save(next);
+}
+
+module.exports = {
+  CONFIG_VERSION,
+  DEFAULTS,
+  COLUMN_KEYS,
+  DEFAULT_COLUMNS,
+  TASKBAR_EDGES,
+  configPath,
+  load,
+  save,
+  patch,
+  normalize,
+};
