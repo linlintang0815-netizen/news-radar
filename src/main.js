@@ -23,6 +23,32 @@ const {
   screen,
 } = require('electron');
 const path = require('path');
+const fs = require('fs');
+
+/**
+ * 端侧密钥：从 userData/secrets.json 读取（该文件不入库），缺省回退环境变量。
+ * 目前只有腾讯 A4/A5（板块字典 + 成分股）需要 token，缺了会整体降级。
+ */
+(function loadSecrets() {
+  const candidates = [
+    path.join(app.getPath('userData'), 'secrets.json'),
+    path.join(__dirname, '..', 'secrets.json'),
+  ];
+  for (const p of candidates) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+      for (const key of ['TENCENT_WESK_TOKEN', 'TENCENT_WESK_DEV_ID']) {
+        const value = raw[key];
+        if (value && !process.env[key]) process.env[key] = String(value);
+      }
+      console.log(`[secrets] 已加载 ${p}`);
+      return;
+    } catch (e) {
+      console.warn(`[secrets] 读取 ${p} 失败：${e && e.message ? e.message : e}`);
+    }
+  }
+})();
 
 const configStore = require('./main/config-store');
 const codetable = require('./main/codetable');

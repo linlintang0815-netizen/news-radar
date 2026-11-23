@@ -5,3 +5,5 @@ _probe/
 _srvtmp/
 *.log
 *.tmp
+
+secrets.json
