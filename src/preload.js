@@ -35,6 +35,18 @@ const api = {
     ipcRenderer.on('taskbar', handler);
     return () => ipcRenderer.removeListener('taskbar', handler);
   },
+  /** 取一次端侧快讯快照（主进程抓好的，不连服务器） */
+  feedList: (opts) => ipcRenderer.invoke('feed:list', opts || {}),
+  /** 立刻再抓一轮，返回新快照 */
+  feedRefresh: () => ipcRenderer.invoke('feed:refresh'),
+  /** 打开/聚焦快讯窗口 */
+  feedOpen: () => ipcRenderer.invoke('feed:open'),
+  /** 主进程每轮抓完主动推：{ items, sources, status, at } */
+  onFeed: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('feed', handler);
+    return () => ipcRenderer.removeListener('feed', handler);
+  },
 };
 
 // 仅暴露白名单方法，避免渲染进程拿到 ipcRenderer 全量能力

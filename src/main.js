@@ -28,6 +28,8 @@ const configStore = require('./main/config-store');
 const codetable = require('./main/codetable');
 const quotes = require('./main/quotes');
 const taskbar = require('./main/taskbar');
+const feed = require('./main/feed');
+const feedWindow = require('./main/feed-window');
 
 const APP_TITLE = '选股王桌面版';
 const APP_USER_MODEL_ID = 'com.newsradar.desktop';
@@ -77,6 +79,7 @@ let alwaysOnTop = true;
 let lastPayload = { quotes: [], error: null, at: null, missing: [] };
 let lastTaskbarPayload = { quotes: [], error: null, at: null, missing: [] };
 let boundsSaveTimer = null;
+let feedEngine = null;
 
 // ---------------------------------------------------------------- 单实例锁
 if (!app.requestSingleInstanceLock()) {
@@ -103,6 +106,14 @@ function whenReady() {
       console.warn('[codetable] 部分代码表加载失败：', loaded.problems);
     }
     console.log(`[codetable] 已加载 ${loaded.count} 条代码`);
+
+    // 端侧快讯引擎：抓公开源 → 去重 → 落盘缓存，全部在主进程完成，不连服务器。
+    feedEngine = feed.createFeed({
+      cacheDir: app.getPath('userData'),
+      logger: feedLogger,
+      onPoll: () => pushFeed(),
+    });
+    feedEngine.start();
 
     createWidget();
     createTray();
@@ -160,6 +171,10 @@ function whenReady() {
 
   app.on('before-quit', () => {
     saveBounds();
+    if (feedEngine) {
+      feedEngine.stop();
+      feedEngine.save();
+    }
   });
 }
 
@@ -339,6 +354,7 @@ function rebuildTrayMenu() {
   const opacity = Number(config && config.opacity);
   const menu = Menu.buildFromTemplate([
     { label: `显示 / 隐藏（${HOTKEY_TOGGLE}）`, click: () => showWidget() },
+    { label: '快讯…', click: () => openFeed() },
     { label: '管理自选…', click: () => openManage() },
     { type: 'separator' },
     {
@@ -647,6 +663,25 @@ function pushConfig() {
   }
 }
 
+// ---------------------------------------------------------------- 端侧快讯
+function feedLogger(level, message) {
+  if (level === 'warn') console.warn(`[feed] ${message}`);
+  else console.log(`[feed] ${message}`);
+}
+
+function pushFeed() {
+  if (!feedEngine) return;
+  feedWindow.push(feedEngine.payload(200));
+}
+
+function openFeed() {
+  feedWindow.open({
+    preloadPath: PRELOAD,
+    rendererDir: RENDERER_DIR,
+    push: () => pushFeed(),
+  });
+}
+
 // ---------------------------------------------------------------- 管理窗口
 function openManage(force) {
   if (manageWindow && !manageWindow.isDestroyed()) {
@@ -690,6 +725,17 @@ function ipcInit() {
     return [...map.values()];
   });
   ipcMain.handle('quotes:refresh', () => refreshNow());
+  // 端侧快讯：列表 / 立即刷新 / 打开窗口
+  ipcMain.handle('feed:list', (_event, opts) => (feedEngine ? feedEngine.list(opts || {}) : null));
+  ipcMain.handle('feed:refresh', async () => {
+    if (!feedEngine) return null;
+    await feedEngine.poll();
+    return feedEngine.payload(200);
+  });
+  ipcMain.handle('feed:open', () => {
+    openFeed();
+    return true;
+  });
   ipcMain.handle('manage:open', () => {
     openManage(true);
     return true;
@@ -722,6 +768,7 @@ function ipcInit() {
       widgetOpacity: win ? win.getOpacity() : null,
       taskbar: taskbar.describe(config),
       codetableCount: codetable.getRecords().length,
+      feed: feedEngine ? feedEngine.status() : null,
       versions: {
         electron: process.versions.electron,
         chrome: process.versions.chrome,

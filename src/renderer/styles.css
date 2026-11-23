@@ -602,3 +602,166 @@ body {
 .tk-note.error {
   color: var(--up);
 }
+
+/* ---------------------------------------------------------------- 快讯窗口 */
+/* 普通窗口，实心底（和 manage 一致）。刻意最简：能读、能滚、能看出哪个源挂了。 */
+#feed {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+  user-select: text;
+}
+
+#feed header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+#feed h1 {
+  margin: 0;
+  font-size: 15px;
+}
+
+#feed .hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#feedRefresh {
+  flex: none;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#feedRefresh:hover {
+  border-color: var(--accent);
+}
+
+#feedRefresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#feedSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+#feedSources:empty {
+  display: none;
+}
+
+.feed-src {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: default;
+}
+
+.feed-src.ok {
+  color: var(--down);
+  border-color: rgba(1, 153, 51, 0.35);
+}
+
+.feed-src.bad {
+  color: var(--up);
+  border-color: rgba(221, 33, 0, 0.4);
+}
+
+.feed-src.skipped {
+  color: var(--text-dim);
+  border-style: dashed;
+}
+
+.feed-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.feed-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.feed-item.important {
+  background: rgba(221, 33, 0, 0.06);
+}
+
+.feed-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.feed-time {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-source {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.feed-imp {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(221, 33, 0, 0.18);
+  color: var(--up);
+  font-size: 10px;
+}
+
+.feed-dup {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.feed-title {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.feed-content {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.feed-link {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.feed-link:hover {
+  text-decoration: underline;
+}

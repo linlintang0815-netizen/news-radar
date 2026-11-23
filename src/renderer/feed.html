@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>快讯 - 选股王桌面版</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="feed">
+      <header>
+        <h1>快讯</h1>
+        <span id="feedState" class="hint">加载中…</span>
+        <button id="feedRefresh" type="button">刷新</button>
+      </header>
+      <div id="feedSources"></div>
+      <div id="feedList" class="feed-body"></div>
+    </div>
+    <script src="feed.js"></script>
+  </body>
+</html>
