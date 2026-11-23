@@ -765,3 +765,196 @@ body {
 .feed-link:hover {
   text-decoration: underline;
 }
+
+/* ---------------------------------------------------------------- 板块窗口 */
+/* 与快讯窗口同一套令牌与实心底；表格列宽固定，缺失值显示「—」不占位。 */
+#sector {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+  user-select: text;
+}
+
+#sector header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+#sector h1 {
+  margin: 0;
+  font-size: 15px;
+}
+
+#sector .hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#sectorRefresh {
+  flex: none;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#sectorRefresh:hover {
+  border-color: var(--accent);
+}
+
+#sectorRefresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.sector-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sector-tab {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sector-tab:hover {
+  color: var(--text);
+}
+
+.sector-tab.active {
+  background: var(--bg-raised);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.sector-meta {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sector-body {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+#sector table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#sector thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--head-line);
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 11px;
+  text-align: left;
+}
+
+#sector th.num,
+#sector td.num {
+  text-align: right;
+}
+
+#sector .col-rank {
+  width: 34px;
+}
+
+#sector .col-name {
+  min-width: 120px;
+}
+
+#sector .col-strength {
+  width: 108px;
+}
+
+#sector tbody td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  white-space: nowrap;
+}
+
+#sector tbody tr:hover {
+  background: var(--bg-raised);
+}
+
+#sector tbody tr.is-missing .num {
+  color: var(--text-dim);
+}
+
+.sector-name {
+  color: var(--text);
+}
+
+.sector-lead {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* 缺失一律「—」：用 flat 色，不用涨/跌色暗示方向 */
+#sector td.flat {
+  color: var(--flat);
+}
+
+#sector td.up {
+  color: var(--up);
+}
+
+#sector td.down {
+  color: var(--down);
+}
+
+.strength-bar {
+  display: inline-block;
+  width: 56px;
+  height: 4px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.strength-text {
+  vertical-align: middle;
+  color: var(--text);
+  font-size: 11px;
+}

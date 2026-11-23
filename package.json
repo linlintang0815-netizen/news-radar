@@ -13,6 +13,7 @@
     "icon": "python scripts/make_icon.py",
     "probe": "node scripts/probe-quotes.mjs",
     "probe:feed": "node scripts/probe-feed.cjs",
+    "probe:sectors": "node scripts/probe-sectors.cjs",
     "capture": "node scripts/capture.cjs",
     "flatten": "python scripts/flatten_shots.py"
   },

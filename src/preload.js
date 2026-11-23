@@ -47,6 +47,18 @@ const api = {
     ipcRenderer.on('feed', handler);
     return () => ipcRenderer.removeListener('feed', handler);
   },
+  /** 取一次板块快照：{ tabs, fund, members, status, at, tokenOk } */
+  sectorList: (opts) => ipcRenderer.invoke('sector:list', opts || {}),
+  /** 立刻再抓一轮，返回新快照 */
+  sectorRefresh: () => ipcRenderer.invoke('sector:refresh'),
+  /** 打开/聚焦板块窗口 */
+  sectorOpen: () => ipcRenderer.invoke('sector:open'),
+  /** 主进程每轮抓完主动推：{ tabs, fund, members, status, at } */
+  onSector: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('sector', handler);
+    return () => ipcRenderer.removeListener('sector', handler);
+  },
 };
 
 // 仅暴露白名单方法，避免渲染进程拿到 ipcRenderer 全量能力

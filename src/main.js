@@ -30,6 +30,12 @@ const quotes = require('./main/quotes');
 const taskbar = require('./main/taskbar');
 const feed = require('./main/feed');
 const feedWindow = require('./main/feed-window');
+const sectorCache = require('./main/sector-cache');
+const sectorNet = require('./main/sector-net');
+const sectorThs = require('./main/sector-ths');
+const sectorSources = require('./main/sector-sources');
+const sectorEngine = require('./main/sector-engine');
+const sectorWindow = require('./main/sector-window');
 
 const APP_TITLE = '选股王桌面版';
 const APP_USER_MODEL_ID = 'com.newsradar.desktop';
@@ -80,6 +86,7 @@ let lastPayload = { quotes: [], error: null, at: null, missing: [] };
 let lastTaskbarPayload = { quotes: [], error: null, at: null, missing: [] };
 let boundsSaveTimer = null;
 let feedEngine = null;
+let sector = null;
 
 // ---------------------------------------------------------------- 单实例锁
 if (!app.requestSingleInstanceLock()) {
@@ -114,6 +121,10 @@ function whenReady() {
       onPoll: () => pushFeed(),
     });
     feedEngine.start();
+
+    // 端侧板块引擎：A5/A4 落盘字典与成分股，A1/A2 出排行，B3 聚合成分股资金流。
+    sector = createSectorEngine();
+    sector.start();
 
     createWidget();
     createTray();
@@ -175,6 +186,7 @@ function whenReady() {
       feedEngine.stop();
       feedEngine.save();
     }
+    if (sector) sector.stop();
   });
 }
 
@@ -355,6 +367,7 @@ function rebuildTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: `显示 / 隐藏（${HOTKEY_TOGGLE}）`, click: () => showWidget() },
     { label: '快讯…', click: () => openFeed() },
+    { label: '板块…', click: () => openSector() },
     { label: '管理自选…', click: () => openManage() },
     { type: 'separator' },
     {
@@ -682,6 +695,60 @@ function openFeed() {
   });
 }
 
+// ---------------------------------------------------------------- 端侧板块
+function sectorLogger(level, message) {
+  if (level === 'warn') console.warn(`[sector] ${message}`);
+  else console.log(`[sector] ${message}`);
+}
+
+/**
+ * 装配板块引擎。所有抓取都在主进程，渲染层只显示。
+ * token 只从环境变量注入（TENCENT_WESK_TOKEN / TENCENT_WESK_DEV_ID），
+ * 缺失时 A4/A5 整体降级，成分股走同花顺 B1/B2 兜底。
+ */
+function createSectorEngine() {
+  const cacheDir = app.getPath('userData');
+  const limiter = sectorNet.createRateLimiter({ maxPerSec: 4, burst: 8 });
+  const cache = sectorCache.createSectorCache({ dir: cacheDir, logger: sectorLogger });
+  const client = sectorThs.createThsClient({ logger: sectorLogger });
+  const fundflow = sectorThs.createThsFundFlow({
+    cacheDir,
+    logger: sectorLogger,
+    limiter,
+    client,
+  });
+  const directory = sectorSources.createSectorDirectory({
+    cache,
+    limiter,
+    logger: sectorLogger,
+    token: process.env.TENCENT_WESK_TOKEN || '',
+    devId: process.env.TENCENT_WESK_DEV_ID || '',
+  });
+  return sectorEngine.createSectorEngine({
+    cacheDir,
+    logger: sectorLogger,
+    limiter,
+    cache,
+    client,
+    fundflow,
+    directory,
+    onPoll: () => pushSector(),
+  });
+}
+
+function pushSector() {
+  if (!sector) return;
+  sectorWindow.push(sector.payload(200));
+}
+
+function openSector() {
+  sectorWindow.open({
+    preloadPath: PRELOAD,
+    rendererDir: RENDERER_DIR,
+    push: () => pushSector(),
+  });
+}
+
 // ---------------------------------------------------------------- 管理窗口
 function openManage(force) {
   if (manageWindow && !manageWindow.isDestroyed()) {
@@ -736,6 +803,17 @@ function ipcInit() {
     openFeed();
     return true;
   });
+  // 端侧板块：列表 / 立即刷新 / 打开窗口
+  ipcMain.handle('sector:list', async (_event, opts) => (sector ? sector.list(opts || {}) : null));
+  ipcMain.handle('sector:refresh', async () => {
+    if (!sector) return null;
+    const r = await sector.poll({ force: true });
+    return r.payload;
+  });
+  ipcMain.handle('sector:open', () => {
+    openSector();
+    return true;
+  });
   ipcMain.handle('manage:open', () => {
     openManage(true);
     return true;
@@ -769,6 +847,7 @@ function ipcInit() {
       taskbar: taskbar.describe(config),
       codetableCount: codetable.getRecords().length,
       feed: feedEngine ? feedEngine.status() : null,
+      sector: sector ? sector.status() : null,
       versions: {
         electron: process.versions.electron,
         chrome: process.versions.chrome,

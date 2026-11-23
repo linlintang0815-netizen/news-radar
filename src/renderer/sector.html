@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>板块 - 选股王桌面版</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="sector">
+      <header>
+        <h1>板块</h1>
+        <span id="sectorState" class="hint">加载中…</span>
+        <button id="sectorRefresh" type="button">刷新</button>
+      </header>
+      <div id="sectorTabs" class="sector-tabs"></div>
+      <div id="sectorMeta" class="sector-meta"></div>
+      <div id="sectorBody" class="sector-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-rank">#</th>
+              <th class="col-name">板块</th>
+              <th class="num">涨跌幅</th>
+              <th class="num">主力净额</th>
+              <th class="num">成交额</th>
+              <th class="num">涨停</th>
+              <th class="num col-strength">强度</th>
+            </tr>
+          </thead>
+          <tbody id="sectorRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <script src="sector.js"></script>
+  </body>
+</html>
