@@ -68,7 +68,14 @@
           <div class="body" id="resultList"></div>
         </section>
         <section class="pane" id="watchpane">
-          <h2>我的自选 <span id="watchCount"></span></h2>
+          <h2>
+            <span class="pane-title">我的自选</span>
+            <span id="watchCount" class="watch-count"></span>
+            <span class="watch-tools">
+              <button id="watch-all" type="button" title="浮窗显示全部自选">全选</button>
+              <button id="watch-none" type="button" title="浮窗不显示任何自选">全不选</button>
+            </span>
+          </h2>
           <div class="body" id="watchList"></div>
         </section>
       </div>

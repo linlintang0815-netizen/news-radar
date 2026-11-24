@@ -617,31 +617,57 @@ function startPaging() {
 }
 
 // ---------------------------------------------------------------- 渲染
+/*
+ * 逐只可见性（对齐 StockWidget checked_codes）：
+ * visibleCodes == null → 全部可见（旧配置兼容）；数组 → 白名单。
+ * 顺序一律跟随 config.codes，绝不按 visibleCodes 的书写顺序重排浮窗。
+ */
+function orderedCodes() {
+  const config = state.config || { codes: [] };
+  const codes = Array.isArray(config.codes) ? config.codes : [];
+  if (!Array.isArray(config.visibleCodes)) return codes.slice();
+  const allowed = new Set(config.visibleCodes);
+  return codes.filter((key) => allowed.has(key));
+}
+
+function visibleCount() {
+  return orderedCodes().length;
+}
+
 function renderEmpty(payload) {
   const error = payload && payload.error;
+  const config = state.config || { codes: [] };
+  const all = Array.isArray(config.codes) ? config.codes : [];
   if (error) setText(emptyLineEl, String(error).slice(0, 80));
-  else setText(emptyLineEl, '暂无自选');
+  else if (!all.length) setText(emptyLineEl, '暂无自选');
+  else if (!visibleCount())
+    setText(emptyLineEl, '浮窗没在显示任何自选 —— 点右上角 ＋ 打开管理，勾选要显示的');
+  else setText(emptyLineEl, '暂无可显示的行情');
 }
 
 function orderedRows() {
   const config = state.config || { codes: [] };
   const payload = state.payload || { quotes: [] };
-  const order = new Map(config.codes.map((key, index) => [key, index]));
+  const codes = orderedCodes();
+  const order = new Map(codes.map((key, index) => [key, index]));
   const quotes = [...(payload.quotes || [])].sort(
     (a, b) =>
       (order.get(a.key) == null ? 999 : order.get(a.key)) -
       (order.get(b.key) == null ? 999 : order.get(b.key)),
   );
-  const rows = quotes.map((quote) => ({
-    kind: 'quote',
-    key: quote.key,
-    quote,
-    meta: state.meta.get(quote.key),
-    presentation: null,
-  }));
+  // 只渲染可见代码：隐藏票既不出现在行情行里，也不作为缺失行补回。
+  const rows = quotes
+    .filter((quote) => order.has(quote.key))
+    .map((quote) => ({
+      kind: 'quote',
+      key: quote.key,
+      quote,
+      meta: state.meta.get(quote.key),
+      presentation: null,
+    }));
   const seen = new Set(rows.map((row) => row.key));
   // 已添加但行情缺失的代码：明确显示为缺失，不伪造数值
-  for (const key of config.codes) {
+  for (const key of codes) {
     if (seen.has(key)) continue;
     const meta = state.meta.get(key);
     if (meta) rows.push({ kind: 'missing', key, meta });
@@ -681,9 +707,14 @@ function render() {
 
   const sources = new Set((payload.quotes || []).map((q) => q.source));
   const sourceText = sources.size ? [...sources].join('/') : '腾讯/新浪';
+  // 「N 只」跟随可见集合：全部可见时就是自选总数，隐藏过一部分时给出 X/总数。
+  const shown = visibleCount();
+  const watchTotal = (config.codes || []).length;
   setText(
     metaEl,
-    `${sourceText} · ${payload.at ? timeOf(payload.at) : '—'} · ${config.codes.length} 只`,
+    `${sourceText} · ${payload.at ? timeOf(payload.at) : '—'} · ${
+      shown === watchTotal ? `${shown} 只` : `显示 ${shown}/${watchTotal} 只`
+    }`,
   );
 
   setText(btnClickThrough, '⤢');
@@ -716,8 +747,9 @@ function reportHeight() {
 /* 截图/验收脚本用：返回结构化快照（行、每格文本与配色类、分页状态、生效配置）。 */
 window.__nrFloatSnapshot = function snapshot() {
   const columns = activeColumns();
+  const config = state.config || {};
   return {
-    version: 1,
+    version: 2,
     columns: columns.map((def) => def.id),
     labels: columns.map((def) => def.label),
     page: Object.assign({}, state.page),
@@ -734,6 +766,13 @@ window.__nrFloatSnapshot = function snapshot() {
       floatMaxRows: state.config && state.config.floatMaxRows,
       floatPaging: state.config && state.config.floatPaging,
       floatPageInterval: state.config && state.config.floatPageInterval,
+      visibleCodes: state.config && state.config.visibleCodes,
+    },
+    /* 逐只可见性证据：total=可见数，watchTotal=自选总数 */
+    visible: {
+      mode: Array.isArray(config.visibleCodes) ? 'list' : 'all',
+      total: visibleCount(),
+      watchTotal: (config.codes || []).length,
     },
     size: {
       width: Math.round(widgetEl.getBoundingClientRect().width),

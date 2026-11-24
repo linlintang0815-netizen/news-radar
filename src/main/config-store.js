@@ -6,6 +6,8 @@
  * 写入用「临时文件 + rename」原子替换，避免写一半被杀掉留下坏 JSON。
  * 配置结构见 DEFAULTS；缺字段自动补默认值。
  *
+ * 版本 6：新增 visibleCodes —— 浮窗逐只显示/隐藏（对齐 StockWidget 的 checked）。
+ *         语义见 DEFAULTS.visibleCodes 注释与 sanitizeVisibleCodes()。
  * 版本 5：浮窗对齐 StockWidget —— columns 扩成 10 个指标（新增 委比/均值/量比/
  *         买一卖一），新增 floatMaxRows / floatPaging / floatPageInterval、
  *         sortKey / sortDescending。旧版布尔键语义不再需要（列即有序列表）。
@@ -20,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
-const CONFIG_VERSION = 5;
+const CONFIG_VERSION = 6;
 
 /**
  * 浮窗可用的显示列，顺序即默认顺序（对齐 StockWidget METRIC_SPECS）。
@@ -65,6 +67,13 @@ const DEFAULTS = Object.freeze({
   version: CONFIG_VERSION,
   /** 自选代码键列表，例如 ["sh600000", "hk00700"] */
   codes: [],
+  /**
+   * 浮窗逐只显示/隐藏（对齐 StockWidget watchlist 的 checked）。
+   * null（缺省）= 全部可见：旧配置升级后必须保持原有行为，不能一升级就空窗。
+   * 数组 = 白名单，只显示这些代码；顺序无关，浮窗始终按 codes 的相对顺序渲染。
+   * [] 是合法值（用户「全不选」），语义与 null 不同，不要折叠成 null。
+   */
+  visibleCodes: null,
   /** 浮窗位置与尺寸 { x, y, width, height } */
   bounds: null,
   /** 刷新间隔（毫秒），默认 2s */
@@ -136,6 +145,25 @@ function sanitizeCodes(value) {
   for (const item of value) {
     const key = typeof item === 'string' ? item.trim() : '';
     if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+/**
+ * visibleCodes：null（缺省）= 全部可见，数组 = 白名单。
+ * 数组里不在 codes 中的项一律剔除并去重；保留用户在 codes 里的相对顺序
+ * （由渲染侧按 codes 过滤实现，这里不排序）。[] 保持为 []，不要变成 null。
+ */
+function sanitizeVisibleCodes(value, codes) {
+  if (!Array.isArray(value)) return null;
+  const valid = new Set(Array.isArray(codes) ? codes : []);
+  const seen = new Set();
+  const out = [];
+  for (const item of value) {
+    const key = typeof item === 'string' ? item.trim() : '';
+    if (!key || !valid.has(key) || seen.has(key)) continue;
     seen.add(key);
     out.push(key);
   }
@@ -231,6 +259,8 @@ function normalize(raw) {
   const cfg = Object.assign({}, DEFAULTS, raw && typeof raw === 'object' ? raw : {});
   cfg.version = CONFIG_VERSION;
   cfg.codes = sanitizeCodes(cfg.codes);
+  // 必须在 codes 之后：visibleCodes 会剔除已不在自选里的代码
+  cfg.visibleCodes = sanitizeVisibleCodes(cfg.visibleCodes, cfg.codes);
   cfg.bounds = sanitizeBounds(cfg.bounds);
   cfg.refreshMs = Number.isFinite(cfg.refreshMs)
     ? Math.min(60000, Math.max(500, Math.round(cfg.refreshMs)))

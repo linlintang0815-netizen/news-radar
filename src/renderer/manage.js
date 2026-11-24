@@ -7,6 +7,8 @@ const resultList = document.getElementById('resultList');
 const resultCount = document.getElementById('resultCount');
 const watchList = document.getElementById('watchList');
 const watchCount = document.getElementById('watchCount');
+const watchAllBtn = document.getElementById('watch-all');
+const watchNoneBtn = document.getElementById('watch-none');
 const colList = document.getElementById('col-list');
 const floatMaxRowsInput = document.getElementById('float-max-rows');
 const floatPagingSelect = document.getElementById('float-paging');
@@ -158,10 +160,27 @@ function renderResults() {
   }
 }
 
+/*
+ * 逐只可见性（与 app.js 同一语义，两个渲染进程各自实现）：
+ * visibleCodes == null → 全部可见；数组 → 白名单。顺序跟随 codes。
+ */
+function visibleList() {
+  const cfg = state.config || {};
+  const codes = Array.isArray(cfg.codes) ? cfg.codes : [];
+  if (!Array.isArray(cfg.visibleCodes)) return codes.slice();
+  const allowed = new Set(cfg.visibleCodes);
+  return codes.filter((key) => allowed.has(key));
+}
+
 function renderWatch() {
   watchList.textContent = '';
   const codes = state.config.codes || [];
-  setText(watchCount, codes.length ? `${codes.length} 只` : '');
+  const shown = visibleList();
+  const shownSet = new Set(shown);
+  setText(
+    watchCount,
+    codes.length ? `显示 ${shown.length} / 共 ${codes.length}` : '',
+  );
   if (!codes.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-block';
@@ -180,12 +199,21 @@ function renderWatch() {
         name: key,
         abbr: '',
       };
-    watchList.appendChild(
-      makeItem(meta, {
-        price: state.quotes.get(key) || null,
-        action: { label: '✕ 删除', className: 'del', handler: (rec) => removeCode(rec.key) },
-      }),
-    );
+    const item = makeItem(meta, {
+      price: state.quotes.get(key) || null,
+      action: { label: '✕ 删除', className: 'del', handler: (rec) => removeCode(rec.key) },
+    });
+    // 行首复选框：勾选 = 浮窗显示。放在 .tag 之前，保持「最左」位置。
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'watch-vis';
+    box.checked = shownSet.has(key);
+    box.title = shownSet.has(key) ? '浮窗中显示（点击隐藏）' : '浮窗中隐藏（点击显示）';
+    box.setAttribute('aria-label', `浮窗显示 ${meta.name || key}`);
+    box.addEventListener('click', (event) => event.stopPropagation());
+    box.addEventListener('change', () => toggleVisible(key, box.checked));
+    item.insertBefore(box, item.firstChild);
+    watchList.appendChild(item);
   }
 }
 
@@ -379,11 +407,50 @@ function bindFloatSettings() {
   }
 }
 
-function addCode(key) {
-  const codes = state.config.codes || [];
-  if (codes.includes(key)) return;
+/* 逐只显示/隐藏：null=全部可见，数组=白名单，[]=全不选。 */
+function saveVisible(next) {
   window.nrDesktop
-    .setConfig({ codes: [...codes, key] })
+    .setConfig({ visibleCodes: next })
+    .then((config) => {
+      state.config = config || state.config;
+      renderWatch();
+    })
+    .catch(() => {});
+}
+
+function toggleVisible(key, checked) {
+  const cfg = state.config || {};
+  const codes = Array.isArray(cfg.codes) ? cfg.codes : [];
+  let next;
+  if (!Array.isArray(cfg.visibleCodes)) {
+    // 当前是「全部可见」：取消勾选必须把白名单实体化（否则关掉一个等于全关）
+    next = checked ? null : codes.filter((c) => c !== key);
+  } else {
+    const allowed = new Set(cfg.visibleCodes);
+    if (checked) allowed.add(key);
+    else allowed.delete(key);
+    next = [...allowed];
+  }
+  saveVisible(next);
+}
+
+function selectAllVisible() {
+  saveVisible(null); // null 的语义就是「全部可见」，不必写出 104 项数组
+}
+
+function selectNoVisible() {
+  saveVisible([]);
+}
+
+function addCode(key) {
+  const cfg = state.config || { codes: [] };
+  const codes = cfg.codes || [];
+  if (codes.includes(key)) return;
+  const patch = { codes: [...codes, key] };
+  // 新加的票默认显示；已有白名单时同步追加，避免新票在浮窗里看不见
+  if (Array.isArray(cfg.visibleCodes)) patch.visibleCodes = [...cfg.visibleCodes, key];
+  window.nrDesktop
+    .setConfig(patch)
     .then((config) => {
       state.config = config;
       renderWatch();
@@ -393,9 +460,15 @@ function addCode(key) {
 }
 
 function removeCode(key) {
-  const codes = (state.config.codes || []).filter((c) => c !== key);
+  const cfg = state.config || { codes: [] };
+  const codes = (cfg.codes || []).filter((c) => c !== key);
+  const patch = { codes };
+  // 删除后清理它的可见记录，避免白名单里留下无效代码
+  if (Array.isArray(cfg.visibleCodes)) {
+    patch.visibleCodes = cfg.visibleCodes.filter((c) => c !== key);
+  }
   window.nrDesktop
-    .setConfig({ codes })
+    .setConfig(patch)
     .then((config) => {
       state.config = config;
       renderWatch();
@@ -423,6 +496,8 @@ function runSearch(query) {
 function bind() {
   bindFloatSettings();
   bindAppearanceSettings();
+  if (watchAllBtn) watchAllBtn.addEventListener('click', selectAllVisible);
+  if (watchNoneBtn) watchNoneBtn.addEventListener('click', selectNoVisible);
   input.addEventListener('input', () => {
     if (state.debounce) clearTimeout(state.debounce);
     state.debounce = setTimeout(() => runSearch(input.value), 90);
