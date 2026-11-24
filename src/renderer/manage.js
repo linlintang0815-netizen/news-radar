@@ -7,10 +7,28 @@ const resultList = document.getElementById('resultList');
 const resultCount = document.getElementById('resultCount');
 const watchList = document.getElementById('watchList');
 const watchCount = document.getElementById('watchCount');
-const colBoxes = Array.from(document.querySelectorAll('#settings input[data-col]'));
+const colList = document.getElementById('col-list');
+const floatMaxRowsInput = document.getElementById('float-max-rows');
+const floatPagingSelect = document.getElementById('float-paging');
+const floatPageIntervalInput = document.getElementById('float-page-interval');
 const settingBoxes = Array.from(document.querySelectorAll('#settings input[data-setting]'));
 const bgInputs = Array.from(document.querySelectorAll('#settings input[data-bg]'));
 const fontSizeSelect = document.getElementById('font-size');
+
+/* 与 app.js 保持同一份指标表（两个渲染进程各自独立，无法共享模块）。
+ * profit（浮盈）与 kline（迷你图）本轮未做。 */
+const METRIC_DEFS = [
+  { id: 'name', label: '名称' },
+  { id: 'price', label: '现价' },
+  { id: 'change', label: '涨跌' },
+  { id: 'changePct', label: '涨幅' },
+  { id: 'b1s1', label: '买一/卖一' },
+  { id: 'commi', label: '委比' },
+  { id: 'volume', label: '成交量' },
+  { id: 'amount', label: '成交额' },
+  { id: 'average', label: '均值' },
+  { id: 'volumeRatio', label: '量比' },
+];
 
 const state = {
   config: { codes: [] },
@@ -171,11 +189,101 @@ function renderWatch() {
   }
 }
 
+function currentColumns() {
+  const columns =
+    state.config && Array.isArray(state.config.columns) && state.config.columns.length
+      ? state.config.columns.slice()
+      : ['name', 'price', 'changePct'];
+  return columns;
+}
+
 function renderColumns() {
-  const columns = (state.config && state.config.columns) || ['name', 'price', 'changePct'];
-  for (const box of colBoxes) {
-    box.checked = columns.includes(box.value);
+  if (!colList) return;
+  const columns = currentColumns();
+  colList.textContent = '';
+  METRIC_DEFS.forEach((def, index) => {
+    const item = document.createElement('label');
+    item.className = 'chk col-item';
+
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = def.id;
+    box.checked = columns.includes(def.id);
+    box.addEventListener('change', () => saveColumns(columnsFromBoxes()));
+
+    const text = document.createElement('span');
+    text.textContent = def.label;
+
+    const order = document.createElement('span');
+    order.className = 'col-order';
+    // 名称列固定第一（与 config-store.sanitizeColumns 一致），不给移动按钮
+    const pos = columns.indexOf(def.id);
+    const canMove = def.id !== 'name' && pos >= 0;
+    const up = document.createElement('button');
+    up.type = 'button';
+    up.textContent = '↑';
+    up.title = '上移';
+    up.disabled = !canMove || pos === 0;
+    up.addEventListener('click', (event) => {
+      event.preventDefault();
+      moveColumn(pos, -1);
+    });
+    const down = document.createElement('button');
+    down.type = 'button';
+    down.textContent = '↓';
+    down.title = '下移';
+    down.disabled = !canMove || pos >= columns.length - 1;
+    down.addEventListener('click', (event) => {
+      event.preventDefault();
+      moveColumn(pos, 1);
+    });
+
+    order.appendChild(up);
+    order.appendChild(down);
+    item.appendChild(box);
+    item.appendChild(text);
+    item.appendChild(order);
+    colList.appendChild(item);
+  });
+}
+
+function columnsFromBoxes() {
+  // 必须按「当前配置顺序」输出，不能按 DOM（METRIC_DEFS）顺序，
+  // 否则勾选任意一列会把用户排的顺序打回声明顺序。
+  const checked = new Set(
+    Array.from(colList.querySelectorAll('input[type="checkbox"]'))
+      .filter((box) => box.checked)
+      .map((box) => box.value),
+  );
+  const ordered = currentColumns().filter((id) => checked.has(id));
+  for (const id of checked) {
+    if (!ordered.includes(id)) ordered.push(id); // 新勾选项追加到末尾
   }
+  return ordered;
+}
+
+function saveColumns(next) {
+  const cols = next.slice();
+  // 名称列必选且在首位；至少保留两列，避免表格退化成一条竖线
+  if (!cols.includes('name')) cols.unshift('name');
+  if (cols.length < 2) cols.push('price');
+  window.nrDesktop
+    .setConfig({ columns: cols.slice(0, METRIC_DEFS.length) })
+    .then((config) => {
+      state.config = config || state.config;
+      renderSettings();
+    })
+    .catch(() => {});
+}
+
+function moveColumn(index, dir) {
+  const cols = currentColumns();
+  const to = index + dir;
+  if (to < 0 || to >= cols.length) return;
+  if (cols[index] === 'name' || cols[to] === 'name') return; // 名称固定首位
+  const [item] = cols.splice(index, 1);
+  cols.splice(to, 0, item);
+  saveColumns(cols);
 }
 
 /* 外观设置：市场标签 / 统一颜色 / 网格线 / 字号 / 面板底色 */
@@ -186,6 +294,13 @@ function renderSettings() {
     box.checked = Boolean(cfg[box.dataset.setting]);
   }
   if (fontSizeSelect) fontSizeSelect.value = String(cfg.fontSize || 12);
+  if (floatMaxRowsInput) {
+    floatMaxRowsInput.value = String(cfg.floatMaxRows == null ? 3 : cfg.floatMaxRows);
+  }
+  if (floatPagingSelect) floatPagingSelect.value = cfg.floatPaging || 'manual';
+  if (floatPageIntervalInput) {
+    floatPageIntervalInput.value = String(cfg.floatPageInterval == null ? 5 : cfg.floatPageInterval);
+  }
   const bg = cfg.panelBg || { r: 0, g: 0, b: 0, a: 191 };
   for (const input of bgInputs) {
     const key = input.dataset.bg;
@@ -233,24 +348,31 @@ function bindAppearanceSettings() {
   }
 }
 
-function bindColumnSettings() {
-  for (const box of colBoxes) {
-    box.addEventListener('change', () => {
-      const picked = colBoxes.filter((b) => b.checked).map((b) => b.value);
-      // 名称列必选，否则整行没有主体；至少保留两列，避免表格退化成一条竖线
-      if (!picked.includes('name')) picked.unshift('name');
-      if (picked.length < 2) {
-        const price = colBoxes.find((b) => b.value === 'price');
-        if (price) {
-          price.checked = true;
-          picked.push('price');
-        }
-      }
+function bindFloatSettings() {
+  const number = (input, key, min, max) => {
+    if (!input) return;
+    input.addEventListener('change', () => {
+      const raw = Number(input.value);
+      const value = Number.isFinite(raw) ? Math.min(max, Math.max(min, Math.round(raw))) : null;
       window.nrDesktop
-        .setConfig({ columns: picked })
+        .setConfig({ [key]: value })
         .then((config) => {
           state.config = config || state.config;
-          renderColumns();
+          renderSettings();
+        })
+        .catch(() => {});
+    });
+  };
+  number(floatMaxRowsInput, 'floatMaxRows', 0, 20);
+  number(floatPageIntervalInput, 'floatPageInterval', 1, 60);
+
+  if (floatPagingSelect) {
+    floatPagingSelect.addEventListener('change', () => {
+      window.nrDesktop
+        .setConfig({ floatPaging: floatPagingSelect.value })
+        .then((config) => {
+          state.config = config || state.config;
+          renderSettings();
         })
         .catch(() => {});
     });
@@ -299,7 +421,7 @@ function runSearch(query) {
 }
 
 function bind() {
-  bindColumnSettings();
+  bindFloatSettings();
   bindAppearanceSettings();
   input.addEventListener('input', () => {
     if (state.debounce) clearTimeout(state.debounce);

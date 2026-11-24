@@ -153,6 +153,59 @@ body {
   background: rgba(255, 255, 255, 0.34);
 }
 
+/* 可排序表头：StockWidget SORTABLE_HEADERS，点击切换升降序 */
+#grid th.sortable {
+  cursor: pointer;
+}
+
+#grid th.sortable:hover {
+  color: var(--text);
+}
+
+/*
+ * 翻页条：仅 mode != first 且 count > 1 时由 app.js 加 .show。
+ * 高度与顶栏一致，避免内容行被挤出可视区。
+ */
+#pager {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: var(--bar-h);
+  padding: 0 4px;
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+#pager.show {
+  display: flex;
+}
+
+.pg-btn {
+  -webkit-app-region: no-drag;
+  width: 16px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pg-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pg-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 /* table-layout: fixed + <colgroup> 明确百分比列宽，数字列右对齐等宽 */
 #grid {
   width: 100%;
@@ -333,6 +386,11 @@ body {
   color: var(--muted);
 }
 
+#settings .set-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .chk {
   display: inline-flex;
   align-items: center;
@@ -365,6 +423,66 @@ body {
 }
 
 .bg-group input[type="number"]:focus {
+  border-color: var(--accent);
+}
+
+/* 浮窗显示列：勾选 + 顺序（↑↓），整行铺满设置条 */
+#col-list {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px 14px;
+}
+
+.col-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: default;
+}
+
+.col-order {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.col-order button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.col-order button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.col-order button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.set-num {
+  width: 56px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 11px;
+  outline: none;
+}
+
+.set-num:focus {
   border-color: var(--accent);
 }
 

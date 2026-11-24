@@ -19,13 +19,26 @@
       <input id="q" type="text" placeholder="搜索代码或名称…" autocomplete="off" spellcheck="false" />
 
       <div id="settings">
-        <span class="set-title">浮窗显示列</span>
-        <label class="chk"><input type="checkbox" data-col="name" />名称</label>
-        <label class="chk"><input type="checkbox" data-col="price" />现价</label>
-        <label class="chk"><input type="checkbox" data-col="change" />涨跌</label>
-        <label class="chk"><input type="checkbox" data-col="changePct" />涨幅</label>
-        <label class="chk"><input type="checkbox" data-col="volume" />成交量</label>
-        <label class="chk"><input type="checkbox" data-col="amount" />成交额</label>
+        <span class="set-title">浮窗显示列（勾选 + 顺序）</span>
+        <div id="col-list"></div>
+
+        <span class="set-title">浮窗行数</span>
+        <label class="chk"
+          >最多 <input id="float-max-rows" class="set-num" type="number" min="0" max="20" /> 行<span
+            class="set-note"
+            >（0 = 全显示并滚动）</span
+          ></label
+        >
+
+        <span class="set-title">翻页</span>
+        <select id="float-paging">
+          <option value="first">不翻页（只看第一屏）</option>
+          <option value="manual">手动翻页</option>
+          <option value="auto">自动翻页</option>
+        </select>
+        <label class="chk"
+          >间隔 <input id="float-page-interval" class="set-num" type="number" min="1" max="60" /> 秒</label
+        >
 
         <span class="set-title">显示</span>
         <label class="chk"><input type="checkbox" data-setting="marketTag" />市场标签</label>

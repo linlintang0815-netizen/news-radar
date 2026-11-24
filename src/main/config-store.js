@@ -6,6 +6,9 @@
  * 写入用「临时文件 + rename」原子替换，避免写一半被杀掉留下坏 JSON。
  * 配置结构见 DEFAULTS；缺字段自动补默认值。
  *
+ * 版本 5：浮窗对齐 StockWidget —— columns 扩成 10 个指标（新增 委比/均值/量比/
+ *         买一卖一），新增 floatMaxRows / floatPaging / floatPageInterval、
+ *         sortKey / sortDescending。旧版布尔键语义不再需要（列即有序列表）。
  * 版本 4：浮窗默认字号 12 → 11px（用户反馈浮窗占用空间太大，参考 StockWidget）。
  * 版本 3：UI 对齐 StockWidget —— 面板底色 panelBg、整窗透明度默认 0.90、
  *         unicolor / grid / marketTag 开关、字号 fontSize。
@@ -17,11 +20,40 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
-const CONFIG_VERSION = 4;
+const CONFIG_VERSION = 5;
 
-/** 浮窗可用的显示列，顺序即默认顺序 */
-const COLUMN_KEYS = Object.freeze(['name', 'price', 'change', 'changePct', 'volume', 'amount']);
+/**
+ * 浮窗可用的显示列，顺序即默认顺序（对齐 StockWidget METRIC_SPECS）。
+ * profit（浮盈）需要成本价、kline（迷你图）本轮未做，故不在列表里。
+ */
+const COLUMN_KEYS = Object.freeze([
+  'name',
+  'price',
+  'change',
+  'changePct',
+  'b1s1',
+  'commi',
+  'volume',
+  'amount',
+  'average',
+  'volumeRatio',
+]);
 const DEFAULT_COLUMNS = Object.freeze(['name', 'price', 'changePct']);
+
+/** 可点击排序的指标 id（对应 StockWidget SORTABLE_HEADERS）。 */
+const SORTABLE_COLUMNS = Object.freeze([
+  'price',
+  'change',
+  'changePct',
+  'commi',
+  'volume',
+  'amount',
+  'average',
+  'volumeRatio',
+]);
+
+/** 浮窗翻页模式：first=只显示第一屏，manual=手动，auto=自动轮播。 */
+const FLOAT_PAGING_MODES = Object.freeze(['first', 'manual', 'auto']);
 
 const TASKBAR_EDGES = Object.freeze(['auto', 'top', 'bottom', 'left', 'right']);
 
@@ -45,8 +77,21 @@ const DEFAULTS = Object.freeze({
   hidden: false,
   /** 浮窗不透明度 0.2 - 1（整窗 setOpacity），StockWidget 默认 90% */
   opacity: 0.9,
-  /** 浮窗显示的列 id 列表 */
+  /** 浮窗显示的列 id 列表（有序） */
   columns: DEFAULT_COLUMNS.slice(),
+  /**
+   * 浮窗最多显示的行数。StockWidget float_max_rows 默认 3；
+   * <=0 表示不分页、全显示并保留滚动（老配置的既有能力）。
+   */
+  floatMaxRows: 3,
+  /** 翻页模式：first | manual | auto，StockWidget 默认 manual */
+  floatPaging: 'manual',
+  /** 自动翻页间隔（秒），StockWidget 默认 5 */
+  floatPageInterval: 5,
+  /** 当前排序指标 id；null = 按自选顺序 */
+  sortKey: null,
+  /** 排序方向：true = 降序（StockWidget descending 默认 True） */
+  sortDescending: true,
   /**
    * 面板底色 rgba 四分量。StockWidget 把它和整窗透明度分开调
    * （bg 默认 {r:0,g:0,b:0,a:191} = 75% 黑，widget.py:236）。
@@ -145,6 +190,27 @@ function sanitizeColumns(value) {
   return out.slice(0, COLUMN_KEYS.length);
 }
 
+function sanitizeFloatMaxRows(value) {
+  // 0 = 不分页（全显示 + 滚动），上限防止有人填 9999 把窗口撑爆
+  return Number.isFinite(value)
+    ? Math.min(20, Math.max(0, Math.round(value)))
+    : DEFAULTS.floatMaxRows;
+}
+
+function sanitizeFloatPaging(value) {
+  return FLOAT_PAGING_MODES.includes(value) ? value : DEFAULTS.floatPaging;
+}
+
+function sanitizeFloatPageInterval(value) {
+  return Number.isFinite(value)
+    ? Math.min(60, Math.max(1, Math.round(value)))
+    : DEFAULTS.floatPageInterval;
+}
+
+function sanitizeSortKey(value) {
+  return SORTABLE_COLUMNS.includes(value) ? value : null;
+}
+
 function sanitizeTaskbar(value) {
   const src = value && typeof value === 'object' ? value : {};
   const base = DEFAULTS.taskbar;
@@ -176,6 +242,11 @@ function normalize(raw) {
     ? Math.min(1, Math.max(0.2, cfg.opacity))
     : DEFAULTS.opacity;
   cfg.columns = sanitizeColumns(cfg.columns);
+  cfg.floatMaxRows = sanitizeFloatMaxRows(cfg.floatMaxRows);
+  cfg.floatPaging = sanitizeFloatPaging(cfg.floatPaging);
+  cfg.floatPageInterval = sanitizeFloatPageInterval(cfg.floatPageInterval);
+  cfg.sortKey = sanitizeSortKey(cfg.sortKey);
+  cfg.sortDescending = cfg.sortDescending !== false;
   cfg.panelBg = sanitizePanelBg(cfg.panelBg);
   cfg.unicolor = Boolean(cfg.unicolor);
   cfg.grid = Boolean(cfg.grid);
@@ -228,6 +299,8 @@ module.exports = {
   DEFAULTS,
   COLUMN_KEYS,
   DEFAULT_COLUMNS,
+  SORTABLE_COLUMNS,
+  FLOAT_PAGING_MODES,
   TASKBAR_EDGES,
   configPath,
   load,

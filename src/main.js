@@ -618,6 +618,16 @@ function onConfigChanged(patch) {
       showWidget();
     }
   }
+  if (Object.prototype.hasOwnProperty.call(patch, 'columns')) {
+    // 运行中改列数：宽度按列数算（与 resolveBounds 同一口径），高度不动。
+    const cols = config.columns?.length || 3;
+    const width = Math.max(WIDGET_MIN_WIDTH, WIDGET_BASE_WIDTH + WIDGET_COL_WIDTH * (cols - 3));
+    const win = getWidget();
+    const b = win?.getBounds();
+    if (win && b && Math.abs(b.width - width) > 1) {
+      win.setBounds({ x: b.x, y: b.y, width, height: b.height });
+    }
+  }
 }
 
 // ---------------------------------------------------------------- 持久化

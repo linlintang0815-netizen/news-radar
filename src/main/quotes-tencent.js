@@ -90,6 +90,9 @@ function parsePayload(text) {
 function buildQuote(entry, fields) {
   const market = String(entry.market || '').toLowerCase();
   const cn = market === 'sh' || market === 'sz' || market === 'bj';
+  const at = (i) => num(fields[i]);
+  // 五档：f[9..18] 买（价、量交替），f[19..28] 卖（价、量交替）。
+  // f[51] 均价只对 A 股可靠，港/美同一位置是别的指标，渲染层会自行用额/量兜底。
   return {
     key: entry.key,
     code: entry.code,
@@ -110,6 +113,16 @@ function buildQuote(entry, fields) {
     currency: cn ? 'CNY' : market === 'hk' ? 'HKD' : 'USD',
     time: normalizeTime(fields[30]),
     source: 'tencent',
+    // ------------------------------------------------ StockWidget 对齐新增字段
+    avgPrice: at(51),
+    volumeRatio: at(49), // 注意：规范里写的 f[50] 实测是「委差」，量比在 f[49]
+    turnoverRate: at(38),
+    fiveLevels: {
+      buyPrice: [at(9), at(11), at(13), at(15), at(17)],
+      buyVol: [at(10), at(12), at(14), at(16), at(18)],
+      sellPrice: [at(19), at(21), at(23), at(25), at(27)],
+      sellVol: [at(20), at(22), at(24), at(26), at(28)],
+    },
   };
 }
 
