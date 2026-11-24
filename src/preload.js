@@ -82,6 +82,8 @@ const api = {
   billboardList: (opts) => ipcRenderer.invoke('billboard:list', opts || {}),
   /** 只取情绪温度计：{ ok, report, fromCache, stale, errors, at } */
   sentimentGet: (opts) => ipcRenderer.invoke('sentiment:get', opts || {}),
+  /** 打开/聚焦热点池窗口（四个入口共用一个窗口，tab 由主进程的 hotpool:switch 决定） */
+  openHotpool: () => ipcRenderer.invoke('hotpool:open'),
   /** 主进程每轮抓完主动推：hotpool 合并快照 */
   onHotpool: (callback) => {
     const handler = (_event, payload) => callback(payload);

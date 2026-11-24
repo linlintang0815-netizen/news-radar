@@ -446,9 +446,13 @@ const OVERSCAN = 8;
       stateEl.textContent = `${tab.title}榜暂无数据`;
       return;
     }
+    // 分类视图也按用户选的字段排序（此前直接用主进程返回顺序，
+    // 结果「涨跌幅」列却是按强度排的，与排序下拉框显示的不一致）。
+    const sorted = [...tab.rows].sort(cmpRows);
     const frag = document.createDocumentFragment();
-    for (const row of tab.rows) frag.appendChild(renderRow(row));
+    for (const row of sorted) frag.appendChild(renderRow(row));
     rowsEl.appendChild(frag);
+    syncToolControls();
 
     const st = payload.status || {};
     const bits = [`${tab.title} ${tab.rows.length} 个`, `${fmtTime(tab.at)}`];
