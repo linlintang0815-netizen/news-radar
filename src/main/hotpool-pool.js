@@ -38,11 +38,16 @@ const {
   defaultLimiter,
 } = require('./hotpool-push2ex.js');
 const { fetchThsHot } = require('./hotpool-ths.js');
+const { fetchQuotes } = require('./quotes.js');
+const { marketOf } = require('./theme-expand.js');
 
 /** 常规缓存 TTL：60 秒（盘中够用，又不至于把上游打死）。 */
 const DEFAULT_CACHE_TTL_MS = 60_000;
 /** 历史快照保留多少个交易日。 */
 const HISTORY_KEEP = 20;
+/** 实时行情：腾讯单批 ≤ 40 个代码；1 req/s 限速沿用 buildPool 注入的 limiter。 */
+const QUOTE_BATCH = 40;
+const QUOTE_GATE = 'https://qt.gtimg.cn/q=';
 
 /**
  * 泛概念黑名单：这些「概念」几乎每只票都挂，作为题材没有区分度。
@@ -308,6 +313,75 @@ function failedPart(key, err) {
 }
 
 /**
+ * 用实时行情覆盖列表里的涨幅。
+ *
+ * 为什么必须做：龙虎榜是上一交易日收盘后才发布的，它的 changePct 是昨天的涨跌幅；
+ * 同花顺热榜的涨跌幅也可能滞后。合并进热点池后，UI 的「涨幅」列会把昨天的数值
+ * 当成今天的显示。腾讯行情是实时口径，统一以它为准。
+ *
+ * 拿不到报价的票按仓库铁律「缺失一律 null」处理：昨榜数值直接抹掉；只有本身
+ * 来自涨停池（东财当日数据）的票才保留原涨幅，绝不拿上一交易日的数冒充今天。
+ *
+ * @returns {Promise<{ok:boolean, skipped:boolean, updated:number, missing:string[], quoteAt:?string, errors:string[]}>}
+ */
+async function applyLiveQuotes(stocks, opts = {}) {
+  const list = (Array.isArray(stocks) ? stocks : []).filter((s) => s && s.code);
+  if (!list.length) return { ok: false, skipped: true, updated: 0, missing: [], quoteAt: null, errors: [] };
+
+  const limiter = opts.limiter || defaultLimiter();
+  const logger = opts.logger || (() => {});
+  const timeoutMs = Number.isFinite(opts.quoteTimeoutMs) ? opts.quoteTimeoutMs : 5000;
+  const entries = list.map((s) => ({
+    key: String(s.code),
+    code: String(s.code),
+    market: marketOf(s.code),
+    type: '股',
+    name: s.name,
+  }));
+
+  const byKey = new Map();
+  const errors = [];
+  const batches = Math.ceil(entries.length / QUOTE_BATCH);
+  for (let i = 0; i < entries.length; i += QUOTE_BATCH) {
+    const batch = entries.slice(i, i + QUOTE_BATCH);
+    try {
+      await limiter.acquire(QUOTE_GATE);
+      const r = await fetchQuotes(batch, { timeoutMs });
+      for (const q of r.quotes || []) if (q && q.key) byKey.set(String(q.key), q);
+      if (r.error) errors.push(r.error);
+      for (const e of r.errors || []) if (e && !errors.includes(e)) errors.push(e);
+    } catch (e) {
+      const msg = `行情批次 ${i / QUOTE_BATCH + 1}/${batches} 异常：${e && e.message ? e.message : e}`;
+      logger('warn', msg);
+      errors.push(msg);
+    }
+  }
+
+  let quoteAt = null;
+  const missing = [];
+  for (const s of list) {
+    const code = String(s.code);
+    const q = byKey.get(code);
+    if (!q) {
+      missing.push(code);
+      if (!s.sources || !s.sources.includes('limitup')) s.changePct = null;
+      s.quoteAt = null;
+      continue;
+    }
+    const pct = Number(q.changePct);
+    s.changePct = Number.isFinite(pct) ? pct : null;
+    const price = Number(q.price);
+    s.price = Number.isFinite(price) ? price : null;
+    const change = Number(q.change);
+    s.change = Number.isFinite(change) ? change : null;
+    s.quoteAt = q.time || null;
+    if (q.time && (!quoteAt || q.time > quoteAt)) quoteAt = q.time;
+  }
+  if (errors.length) logger('warn', `[hotpool] 实时行情覆盖失败：${errors.join('；')}`);
+  return { ok: byKey.size > 0, skipped: false, updated: byKey.size, missing, quoteAt, errors };
+}
+
+/**
  * 抓一遍全部源并合成池子。
  *
  * @param {{cacheDir?:string, now?:Date, limiter?:object, logger?:Function,
@@ -367,6 +441,11 @@ async function buildPool(opts = {}) {
     hot: thsRaw.rows || [],
   });
 
+  // 龙虎榜涨幅是上一交易日的，必须用今天的行情覆盖，否则 UI 会把昨榜涨跌显示成今天的。
+  const quote = opts.liveQuotes === false
+    ? { ok: false, skipped: true, updated: 0, missing: [], quoteAt: null, errors: [] }
+    : await applyLiveQuotes(stocks, { limiter, logger, quoteTimeoutMs: opts.quoteTimeoutMs });
+
   const poolDate = poolTargetDate(now);
   // 只要有一路真出了数据就算可用；全挂时 ok:false（上层据此决定不刷新 UI）。
   const anyData = [limitupRaw, brokenRaw, downRaw, thsRaw].some((p) => p && p.ok === true) || billboardRows.length > 0;
@@ -377,6 +456,15 @@ async function buildPool(opts = {}) {
     limitUpDate: limitupRaw.date || null,
     billboardDate: billboard.date || null,
     qdate: limitupRaw.qdate || fenbuRaw.qdate || null,
+    // 实时行情覆盖结果：quoteAt 是上游报价时间，不是本进程抓取时间。
+    quote: {
+      ok: quote.ok,
+      skipped: quote.skipped,
+      quoteAt: quote.quoteAt,
+      updated: quote.updated,
+      missing: quote.missing,
+      errors: quote.errors,
+    },
     fetchedAt: now.getTime(),
     refreshMs: Number.isFinite(opts.cacheTtlMs) ? opts.cacheTtlMs : DEFAULT_CACHE_TTL_MS,
     tries: Number.isFinite(opts.tries) ? opts.tries : 0,
@@ -472,7 +560,7 @@ async function buildPool(opts = {}) {
   savePool(cacheDir, pool);
   const hist = recordHistory(cacheDir, pool);
   logger(
-    `[hotpool] 涨停 ${pool.counts.limitUp ?? '取不到'}(${pool.limitUpDate || '无'}) / 炸板 ${pool.counts.broken ?? '取不到'} / 跌停 ${pool.counts.limitDown ?? '取不到'} / 热榜 ${pool.counts.thsHot ?? '取不到'} / 宽度 ${pool.breadth.up ?? '?'}↑ ${pool.breadth.down ?? '?'}↓ → 合并 ${stocks.length} 只，最高 ${pool.ladder.maxBoard ?? '无'} 板${pool.degraded ? `（降级：${Object.keys(errors).join('、')}）` : ''}；历史 ${hist.skipped ? `跳过(${hist.reason})` : `已记 ${hist.newCount} 只新`}`,
+    `[hotpool] 涨停 ${pool.counts.limitUp ?? '取不到'}(${pool.limitUpDate || '无'}) / 炸板 ${pool.counts.broken ?? '取不到'} / 跌停 ${pool.counts.limitDown ?? '取不到'} / 热榜 ${pool.counts.thsHot ?? '取不到'} / 宽度 ${pool.breadth.up ?? '?'}↑ ${pool.breadth.down ?? '?'}↓ → 合并 ${stocks.length} 只，最高 ${pool.ladder.maxBoard ?? '无'} 板${pool.degraded ? `（降级：${Object.keys(errors).join('、')}）` : ''}；行情 ${quote.quoteAt || '取不到'}(${quote.updated}/${stocks.length})；历史 ${hist.skipped ? `跳过(${hist.reason})` : `已记 ${hist.newCount} 只新`}`,
   );
 
   return pool;
@@ -521,6 +609,7 @@ module.exports = {
   savePool,
   loadHistory,
   recordHistory,
+  applyLiveQuotes,
   buildPool,
   getPool,
 };

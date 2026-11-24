@@ -55,6 +55,17 @@
     return day === today ? hm : `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${hm}`;
   }
 
+  /** quoteAt 是上游返回的 "YYYY-MM-DD HH:MM:SS"，是行情真实时间；跨天带日期。 */
+  function fmtQuoteTime(quoteAt) {
+    if (typeof quoteAt !== 'string') return '—';
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(quoteAt);
+    if (!m) return '—';
+    const [, y, mo, d, h, mi] = m;
+    const now = new Date();
+    const today = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    return `${y}-${mo}-${d}` === today ? `${h}:${mi}` : `${Number(mo)}-${Number(d)} ${h}:${mi}`;
+  }
+
   /** 百分数原样显示（主进程已算好，禁止再 ×100）。缺失 → 「—」。 */
   function fmtPct(v) {
     return Number.isFinite(v) ? `${Number(v).toFixed(2)}%` : '—';
@@ -150,7 +161,9 @@
     bits.push(`锚定板块 ${anchored}`);
     const withPct = rows.filter((r) => Number.isFinite(r.boardPct)).length;
     bits.push(`有板块涨幅 ${withPct}`);
-    bits.push(`更新 ${fmtTime(payload && payload.at)}`);
+    // payload.at 是题材池的构建时间（24h 缓存），不是行情时间；两个分开显示，避免把池时间误读成行情旧了。
+    bits.push(`行情 ${fmtQuoteTime(payload && payload.quoteAt)}`);
+    bits.push(`池 ${fmtTime(payload && payload.at)}`);
     if (payload && payload.snapshot) bits.push('休市快照');
     metaEl.textContent = bits.join(' · ');
 

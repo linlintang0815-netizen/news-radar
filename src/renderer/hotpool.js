@@ -74,6 +74,22 @@
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('zh-CN', { hour12: false });
   };
+  /** 腾讯行情时间 "YYYY-MM-DD HH:MM:SS" → HH:MM，跨天则带日期。 */
+  const fmtQuoteTime = (raw) => {
+    if (typeof raw !== 'string') return '—';
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(raw);
+    if (!m) return '—';
+    const y = m[1], mo = m[2], d = m[3], h = m[4], mi = m[5];
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const today = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+    return `${y}-${mo}-${d}` === today ? `${h}:${mi}` : `${Number(mo)}-${Number(d)} ${h}:${mi}`;
+  };
+  /** 龙虎榜日期是 yyyyMMdd，用它判断是不是今天，好标注 T+1。 */
+  const todayYmd = () => {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  };
   const fmtPct = (v) => (v == null ? '—' : `${Number(v).toFixed(2)}%`);
   const fmtInt = (v) => (v == null ? '—' : String(Math.round(Number(v))));
   /** 元 → 万 / 亿。 */
@@ -117,6 +133,14 @@
     ];
     if (pool.qdate && p.poolDate && pool.qdate !== p.poolDate) {
       parts.push(`<span class="warn">数据截至 ${esc(pool.qdate)}</span>`);
+    }
+    // 涨幅已用腾讯实时行情覆盖，这里标出报价时间，别把它和榜单日期混为一谈。
+    const quote = pool.quote || {};
+    if (!quote.skipped) {
+      parts.push(`行情 ${esc(dash(fmtQuoteTime(quote.quoteAt)))}`);
+      if (quote.missing && quote.missing.length) {
+        parts.push(`<span class="warn">${quote.missing.length} 只无实时行情</span>`);
+      }
     }
     if (p.stale) parts.push('<span class="warn">陈旧数据</span>');
     if (p.degraded) parts.push(`<span class="warn">降级：${esc(Object.keys(p.errors || {}).join('、') || '未知')}</span>`);
@@ -195,8 +219,10 @@
       bodyEl.innerHTML = table(BILLBOARD_HEAD, null, '暂无龙虎榜数据，点「刷新」重试');
       return;
     }
-    // ⚠️ 龙虎榜收盘后才发布，必须把日期标出来，否则会被当成今天的。
+    // ⚠️ 龙虎榜收盘后才发布，盘中拿到的必然是上一交易日；显式标注，免得被当成今天的数据。
     const parts = [`龙虎榜日期 <b>${esc(dash(bb.billboardDate))}</b>`];
+    const boardDay = String(bb.billboardDate || '').replace(/-/g, '');
+    if (boardDay && boardDay !== todayYmd()) parts.push('上一交易日 · 收盘后发布');
     parts.push(`共 ${esc(dash(bb.count != null ? bb.count : (bb.rows || []).length))} 条`);
     if (bb.fromCache) parts.push('缓存');
     if (bb.stale) parts.push('<span class="warn">陈旧数据</span>');
