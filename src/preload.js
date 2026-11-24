@@ -59,6 +59,29 @@ const api = {
     ipcRenderer.on('sector', handler);
     return () => ipcRenderer.removeListener('sector', handler);
   },
+  /**
+   * 热点池合并快照：{ ok, pool, ladder, meta, counts, breadth, billboard, sentiment, status, at, stale, errors }
+   * opts.kind 可取 'pool' | 'billboard' | 'sentiment'（默认合并快照）。
+   */
+  hotpoolList: (opts) => ipcRenderer.invoke('hotpool:list', opts || {}),
+  /** 立刻再抓一轮热点池（含龙虎榜 + 情绪），返回合并快照 */
+  hotpoolRefresh: () => ipcRenderer.invoke('hotpool:refresh'),
+  /** 只取龙虎榜：{ ok, billboardDate, rows, count, fromCache, stale, reason } */
+  billboardList: (opts) => ipcRenderer.invoke('billboard:list', opts || {}),
+  /** 只取情绪温度计：{ ok, report, fromCache, stale, errors, at } */
+  sentimentGet: (opts) => ipcRenderer.invoke('sentiment:get', opts || {}),
+  /** 主进程每轮抓完主动推：hotpool 合并快照 */
+  onHotpool: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('hotpool', handler);
+    return () => ipcRenderer.removeListener('hotpool', handler);
+  },
+  /** 主进程让窗口切 tab（菜单四个入口共用一个窗口） */
+  onHotpoolSwitch: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('hotpool:switch', handler);
+    return () => ipcRenderer.removeListener('hotpool:switch', handler);
+  },
 };
 
 // 仅暴露白名单方法，避免渲染进程拿到 ipcRenderer 全量能力

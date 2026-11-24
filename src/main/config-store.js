@@ -6,6 +6,7 @@
  * 写入用「临时文件 + rename」原子替换，避免写一半被杀掉留下坏 JSON。
  * 配置结构见 DEFAULTS；缺字段自动补默认值。
  *
+ * 版本 4：浮窗默认字号 12 → 11px（用户反馈浮窗占用空间太大，参考 StockWidget）。
  * 版本 3：UI 对齐 StockWidget —— 面板底色 panelBg、整窗透明度默认 0.90、
  *         unicolor / grid / marketTag 开关、字号 fontSize。
  * 版本 2：新增 columns（浮窗显示列）、taskbar（任务栏行情条）。
@@ -16,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
-const CONFIG_VERSION = 3;
+const CONFIG_VERSION = 4;
 
 /** 浮窗可用的显示列，顺序即默认顺序 */
 const COLUMN_KEYS = Object.freeze(['name', 'price', 'change', 'changePct', 'volume', 'amount']);
@@ -57,8 +58,8 @@ const DEFAULTS = Object.freeze({
   grid: false,
   /** 显示市场标签（纯文字灰小字，不做底色 chip） */
   marketTag: false,
-  /** 浮窗字号 px，10 - 13，默认 12 */
-  fontSize: 12,
+  /** 浮窗字号 px，10 - 13，默认 11（版本 4 从 12 降下来） */
+  fontSize: 11,
   /** 任务栏行情条 */
   taskbar: {
     /** 开关 */
@@ -104,7 +105,8 @@ function sanitizeBounds(value) {
   const width = num(value.width);
   const height = num(value.height);
   if (x === null || y === null || width === null || height === null) return null;
-  if (width < 200 || height < 120) return null;
+  // 浮窗最小宽 240（版本 4 起）；高度下限放宽到 40，避免 1–2 只票的小窗被判定为坏值。
+  if (width < 240 || height < 40) return null;
   return { x, y, width, height };
 }
 
@@ -178,6 +180,11 @@ function normalize(raw) {
   cfg.unicolor = Boolean(cfg.unicolor);
   cfg.grid = Boolean(cfg.grid);
   cfg.marketTag = Boolean(cfg.marketTag);
+  // 版本 4：老配置（version < 4）里存的字号一律降回新默认 11。
+  // 12 是上一轮的默认值、不是用户主动选的，否则「默认 11」对现有用户不生效。
+  if (!raw || typeof raw !== 'object' || Number(raw.version) < 4) {
+    cfg.fontSize = DEFAULTS.fontSize;
+  }
   cfg.fontSize = sanitizeFontSize(cfg.fontSize);
   cfg.taskbar = sanitizeTaskbar(cfg.taskbar);
   return cfg;

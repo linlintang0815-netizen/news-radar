@@ -62,6 +62,8 @@ const sectorThs = require('./main/sector-ths');
 const sectorSources = require('./main/sector-sources');
 const sectorEngine = require('./main/sector-engine');
 const sectorWindow = require('./main/sector-window');
+const hotpoolEngine = require('./main/hotpool-engine');
+const hotpoolWindow = require('./main/hotpool-window');
 
 const APP_TITLE = '选股王桌面版';
 const APP_USER_MODEL_ID = 'com.newsradar.desktop';
@@ -71,14 +73,17 @@ const HOTKEY_CLICKTHROUGH = 'Control+Alt+C';
 /*
  * 宽度目标来自 `_spec/ui-align-stockwidget.md` 第 7 节：
  * 用户明确反馈「UI 太大了」，实测旧版 451/456px 对 3 列过宽
- * （StockWidget 实机整窗只有 271px）。基准 300px，每多一列 +86px。
+ * （StockWidget 实机整窗只有 271px）。基准 280px（3 列），每多一列 +80px，最小 240px。
  */
-const WIDGET_BASE_WIDTH = 300;
-const WIDGET_COL_WIDTH = 86;
-const WIDGET_MIN_WIDTH = 260;
+const WIDGET_BASE_WIDTH = 280;
+const WIDGET_COL_WIDTH = 80;
+const WIDGET_MIN_WIDTH = 240;
 const WIDGET_DEFAULT_HEIGHT = 360;
-const WIDGET_MIN_HEIGHT = 190;
+/* 内容驱动高度的下限：5 只票实测 116px，下限必须低于它，否则窗口被撑高。 */
+const WIDGET_MIN_HEIGHT = 80;
 const WIDGET_MAX_HEIGHT = 720;
+/* 浮窗高度上限 = 屏幕可用高 × 0.6（用户要求：104 只不得占满屏，超出内部滚动）。 */
+const WIDGET_MAX_HEIGHT_RATIO = 0.6;
 
 /** 透明度档位（0.2–1.0）。50% 以下会明显影响可读性，所以最低给到 50%。 */
 const OPACITY_CHOICES = [1, 0.94, 0.9, 0.8, 0.7, 0.5];
@@ -113,6 +118,7 @@ let lastTaskbarPayload = { quotes: [], error: null, at: null, missing: [] };
 let boundsSaveTimer = null;
 let feedEngine = null;
 let sector = null;
+let hotpool = null;
 
 // ---------------------------------------------------------------- 单实例锁
 if (!app.requestSingleInstanceLock()) {
@@ -152,6 +158,10 @@ function whenReady() {
     sector = createSectorEngine();
     sector.start();
 
+    // 端侧热点池引擎：龙虎榜 → 热点池 → 情绪温度计（单飞 / 时段门控 / 数据层落盘）。
+    hotpool = createHotpoolEngine();
+    hotpool.start();
+
     createWidget();
     createTray();
     registerHotkeys();
@@ -179,30 +189,46 @@ function whenReady() {
     }
 
     if (process.env.NR_CAPTURE === '1') {
-      const capture = require('./main/capture');
-      capture.run({
-        app,
-        getWidget: () => widget,
-        getManage: () => manageWindow,
-        getTaskbar: () => taskbar.getWindow(),
-        getConfig: () => config,
-        setConfig: (patch) => {
-          config = configStore.patch(config, patch);
-          onConfigChanged(patch);
-          pushConfig();
-          return config;
-        },
-        openManage: () => openManage(true),
-        showWidget: () => showWidget(),
-        hideWidget: () => hideWidget(),
-        setClickThrough: (v) => setClickThrough(v),
-        refreshNow: () => refreshNow(),
-        pushQuotes: () => pushQuotes(),
-        taskbarExpected: () => taskbar.expectedBounds(config),
-        taskbarDescribe: () => taskbar.describe(config),
-        codetable,
-        quotes,
-      });
+      // 交付验证：NR_CAPTURE_HOTPOOL=<tab,...> 时只截热点池窗口，不跑常规截图。
+      if (process.env.NR_CAPTURE_HOTPOOL) {
+        require('./main/hotpool-shot')
+          .run({
+            app,
+            openHotpool: (tab) => openHotpool(tab),
+            getHotpoolWindow: () => hotpoolWindow.getWindow(),
+            hasHotpoolData: () => (hotpool ? hotpool.hasData() : false),
+          })
+          .then(() => app.quit())
+          .catch((err) => {
+            console.error('[hotpool-shot]', err);
+            app.quit();
+          });
+      } else {
+        const capture = require('./main/capture');
+        capture.run({
+          app,
+          getWidget: () => widget,
+          getManage: () => manageWindow,
+          getTaskbar: () => taskbar.getWindow(),
+          getConfig: () => config,
+          setConfig: (patch) => {
+            config = configStore.patch(config, patch);
+            onConfigChanged(patch);
+            pushConfig();
+            return config;
+          },
+          openManage: () => openManage(true),
+          showWidget: () => showWidget(),
+          hideWidget: () => hideWidget(),
+          setClickThrough: (v) => setClickThrough(v),
+          refreshNow: () => refreshNow(),
+          pushQuotes: () => pushQuotes(),
+          taskbarExpected: () => taskbar.expectedBounds(config),
+          taskbarDescribe: () => taskbar.describe(config),
+          codetable,
+          quotes,
+        });
+      }
     }
   });
 
@@ -213,6 +239,7 @@ function whenReady() {
       feedEngine.save();
     }
     if (sector) sector.stop();
+    if (hotpool) hotpool.stop();
   });
 }
 
@@ -394,6 +421,10 @@ function rebuildTrayMenu() {
     { label: `显示 / 隐藏（${HOTKEY_TOGGLE}）`, click: () => showWidget() },
     { label: '快讯…', click: () => openFeed() },
     { label: '板块…', click: () => openSector() },
+    { label: '热点池…', click: () => openHotpool('pool') },
+    { label: '连板梯队…', click: () => openHotpool('ladder') },
+    { label: '龙虎榜…', click: () => openHotpool('billboard') },
+    { label: '情绪…', click: () => openHotpool('sentiment') },
     { label: '管理自选…', click: () => openManage() },
     { type: 'separator' },
     {
@@ -596,7 +627,10 @@ function applyContentHeight(height) {
   const next = Math.round(Number(height) || 0);
   if (!Number.isFinite(next) || next <= 0) return;
   const area = screen.getDisplayNearestPoint(win.getBounds()).workArea;
-  const max = Math.min(WIDGET_MAX_HEIGHT, Math.max(WIDGET_MIN_HEIGHT, area.height - 16));
+  // 上限取「屏幕可用高 × 0.6」与 WIDGET_MAX_HEIGHT 的较小者：内容再多也只在
+  // 窗口内部滚动，不把整块屏幕吃掉（用户明确反馈 104 只时 605px 太高）。
+  const ratioMax = Math.max(WIDGET_MIN_HEIGHT, Math.round(area.height * WIDGET_MAX_HEIGHT_RATIO));
+  const max = Math.min(WIDGET_MAX_HEIGHT, ratioMax);
   const clamped = Math.min(Math.max(next, WIDGET_MIN_HEIGHT), max);
   const bounds = win.getBounds();
   if (Math.abs(bounds.height - clamped) < 2) return;
@@ -727,6 +761,16 @@ function sectorLogger(level, message) {
   else console.log(`[sector] ${message}`);
 }
 
+function hotpoolLogger(level, message) {
+  // 数据层（hotpool-pool / hotpool-ths / sentiment）用 logger(message) 单参；
+  // 引擎自身用 logger(level, message)。两种调用都要能打出正文。
+  const single = message === undefined;
+  const text = single ? String(level) : String(message);
+  const warn = !single && level === 'warn';
+  if (warn) console.warn(`[hotpool] ${text}`);
+  else console.log(`[hotpool] ${text}`);
+}
+
 /**
  * 装配板块引擎。所有抓取都在主进程，渲染层只显示。
  * token 只从环境变量注入（TENCENT_WESK_TOKEN / TENCENT_WESK_DEV_ID），
@@ -762,6 +806,18 @@ function createSectorEngine() {
   });
 }
 
+/**
+ * 装配热点池引擎。抓取全部在主进程（数据层直连公开源），渲染层只显示。
+ * 推荐顺序 getBillboard → getPool({billboard}) → getSentiment({pool}) 在引擎内部完成。
+ */
+function createHotpoolEngine() {
+  return hotpoolEngine.createHotpoolEngine({
+    cacheDir: app.getPath('userData'),
+    logger: hotpoolLogger,
+    onPoll: () => pushHotpool(),
+  });
+}
+
 function pushSector() {
   if (!sector) return;
   sectorWindow.push(sector.payload(200));
@@ -772,6 +828,22 @@ function openSector() {
     preloadPath: PRELOAD,
     rendererDir: RENDERER_DIR,
     push: () => pushSector(),
+  });
+}
+
+// ---------------------------------------------------------------- 端侧热点池
+function pushHotpool() {
+  if (!hotpool) return;
+  hotpoolWindow.push(hotpool.payload());
+}
+
+/** 四个菜单入口共用一个窗口，只切 tab。 */
+function openHotpool(tab) {
+  hotpoolWindow.open({
+    preloadPath: PRELOAD,
+    rendererDir: RENDERER_DIR,
+    tab,
+    push: () => pushHotpool(),
   });
 }
 
@@ -840,6 +912,49 @@ function ipcInit() {
     openSector();
     return true;
   });
+  // 端侧热点池：合并快照 / 立即刷新 / 打开窗口（四个菜单入口共用一个窗口）
+  ipcMain.handle('hotpool:list', async (_event, opts) => {
+    if (!hotpool) return null;
+    const o = opts || {};
+    if (o.force) await hotpool.poll({ force: true });
+    else if (!hotpool.hasData() && !hotpool.isPolling()) await hotpool.poll({ force: true });
+    return hotpool.list(o);
+  });
+  ipcMain.handle('hotpool:refresh', async () => {
+    if (!hotpool) return null;
+    const r = await hotpool.poll({ force: true });
+    return r.payload || null;
+  });
+  ipcMain.handle('billboard:list', async (_event, opts) => {
+    if (!hotpool) return null;
+    const o = opts || {};
+    if (o.force) await hotpool.poll({ force: true });
+    else if (!hotpool.hasData() && !hotpool.isPolling()) await hotpool.poll({ force: true });
+    return hotpool.list({ kind: 'billboard' });
+  });
+  ipcMain.handle('sentiment:get', async (_event, opts) => {
+    if (!hotpool) return null;
+    const o = opts || {};
+    if (o.force) await hotpool.poll({ force: true });
+    else if (!hotpool.hasData() && !hotpool.isPolling()) await hotpool.poll({ force: true });
+    return hotpool.list({ kind: 'sentiment' });
+  });
+  ipcMain.handle('hotpool:open', () => {
+    openHotpool('pool');
+    return true;
+  });
+  ipcMain.handle('ladder:open', () => {
+    openHotpool('ladder');
+    return true;
+  });
+  ipcMain.handle('billboard:open', () => {
+    openHotpool('billboard');
+    return true;
+  });
+  ipcMain.handle('sentiment:open', () => {
+    openHotpool('sentiment');
+    return true;
+  });
   ipcMain.handle('manage:open', () => {
     openManage(true);
     return true;
@@ -852,8 +967,24 @@ function ipcInit() {
     setClickThrough(value);
     return clickThrough;
   });
-  ipcMain.handle('debug:state', () => {
+  ipcMain.handle('debug:state', async () => {
     const win = getWidget();
+    // 浮窗滚动区指标：验证「内容超出最大高度时内部滚动」用。
+    let widgetScroll = null;
+    if (win && !win.isDestroyed()) {
+      try {
+        widgetScroll = await win.webContents.executeJavaScript(
+          '(() => { const s = document.getElementById("scroll"); const r = document.getElementById("rows");' +
+            ' if (!s) return null;' +
+            ' return { rows: r ? r.childElementCount : 0, scrollHeight: s.scrollHeight,' +
+            ' clientHeight: s.clientHeight, scrollable: s.scrollHeight > s.clientHeight + 1,' +
+            ' scrollTop: s.scrollTop }; })()',
+          true,
+        );
+      } catch (_) {
+        widgetScroll = null;
+      }
+    }
     return {
       title: APP_TITLE,
       platform: process.platform,
@@ -869,11 +1000,13 @@ function ipcInit() {
       widgetAlwaysOnTop: win ? win.isAlwaysOnTop() : null,
       widgetVisible: win ? win.isVisible() : null,
       widgetBounds: win ? win.getBounds() : null,
+      widgetScroll,
       widgetOpacity: win ? win.getOpacity() : null,
       taskbar: taskbar.describe(config),
       codetableCount: codetable.getRecords().length,
       feed: feedEngine ? feedEngine.status() : null,
       sector: sector ? sector.status() : null,
+      hotpool: hotpool ? hotpool.status() : null,
       versions: {
         electron: process.versions.electron,
         chrome: process.versions.chrome,

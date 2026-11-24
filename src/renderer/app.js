@@ -32,10 +32,10 @@ const COLUMN_DEFS = [
 const COLUMN_WEIGHTS = { name: 46, price: 26, change: 26, changePct: 28, volume: 28, amount: 28 };
 
 /** 空态占位高度，与 styles.css 里 .empty 的 min-height 保持一致（3 行） */
-const EMPTY_H = 51;
-const FALLBACK_ROW_H = 17;
-/** #widget 的上下内边距（4px + 4px） */
-const PAD_V = 8;
+const EMPTY_H = 45;
+const FALLBACK_ROW_H = 15;
+/** #widget 的上下内边距（2px + 2px） */
+const PAD_V = 4;
 
 const state = {
   config: null,
@@ -145,9 +145,11 @@ function ensureMeta() {
 /* 面板底色 / 字号 / 网格线：主进程只存配置，实际生效值由这里写进 CSS 变量 */
 function applyTokens() {
   const cfg = state.config || {};
-  const size = Number(cfg.fontSize) || 12;
+  const size = Number(cfg.fontSize) || 11;
   widgetEl.style.setProperty('--font-size', `${size}px`);
-  widgetEl.style.setProperty('--row-h', `${Math.round(size * 1.42)}px`);
+  /* 11px × 1.42 = 15.62，向下取 15：5 只票实测整窗 107–108px，
+     才能满足「≤110px」的验收（四舍五入会到 16px，整窗 116px 超限）。 */
+  widgetEl.style.setProperty('--row-h', `${Math.floor(size * 1.42)}px`);
 
   const bg = cfg.panelBg || { r: 0, g: 0, b: 0, a: 191 };
   const alpha = Math.round((Number(bg.a) || 0) / 255 * 1000) / 1000;
@@ -322,10 +324,10 @@ function render() {
 /* 内容驱动高度：顶栏 + 表头 + 行数 × 行高 + 面板上下内边距 */
 function reportHeight() {
   const rows = rowsEl.childElementCount;
-  const barH = barEl ? Math.round(barEl.getBoundingClientRect().height) || 18 : 18;
+  const barH = barEl ? Math.round(barEl.getBoundingClientRect().height) || 15 : 15;
   const headH = rows > 0 && headRowEl
-    ? Math.round(headRowEl.getBoundingClientRect().height) || 16
-    : 16;
+    ? Math.round(headRowEl.getBoundingClientRect().height) || 13
+    : 13;
   const firstRow = rowsEl.querySelector('tr');
   const rowH = firstRow
     ? Math.round(firstRow.getBoundingClientRect().height) || FALLBACK_ROW_H
@@ -376,7 +378,3 @@ function bind() {
 
 bind();
 
-/* TEMP DEBUG */
-document.addEventListener('mousemove', (e) => { document.title = 'mm:' + e.clientX + ',' + e.clientY; });
-widgetEl.addEventListener('mouseenter', () => { document.title = 'enter'; });
-widgetEl.addEventListener('mouseleave', () => { document.title = 'leave'; });
