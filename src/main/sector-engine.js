@@ -299,6 +299,14 @@ function createSectorEngine(options = {}) {
             }
           }
         }
+        // 涨停数：A1/A2 都不给这一列，用本地 B3 快照 ∩ 成分股补。
+        // 和线上口径一致（成分股 ∩ 当日涨停池），零额外请求；覆盖不足照旧留 null。
+        if (fundMap.size && state.members.size) {
+          const members = state.members.get(s.sectorId);
+          if (members?.length) {
+            s.limitUpCount = fundflow.countSectorLimitUps({ sectorId: s.sectorId, codes: members }, fundMap);
+          }
+        }
         if (s.mainNetInflow == null) {
           s.fundSource = null;
           s.fundMissing = true;

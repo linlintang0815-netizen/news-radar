@@ -82,6 +82,21 @@ function normStockCode(raw) {
   return bare.padStart(6, '0');
 }
 
+/**
+ * 涨停判定：主板 10% / 创业·科创 20% / 北交所 30% / ST 5%。
+ * 留 0.2 个百分点容差（B3 快照涨幅只有两位小数，还有四舍五入）。
+ */
+function isLimitUp(code, name, changePct) {
+  const pct = Number(changePct);
+  if (!Number.isFinite(pct)) return false;
+  const c = normStockCode(code);
+  const bj = /^(8|4|9)/.test(c);
+  const growth = /^(300|301|688)/.test(c);
+  const st = /ST/i.test(String(name || ''));
+  const limit = bj ? 30 : growth ? 20 : st ? 5 : 10;
+  return pct >= limit - 0.2;
+}
+
 /** 同花顺 HTML 表格解析。 */
 function stripTags(s) {
   return String(s || '')
@@ -468,10 +483,34 @@ function createThsFundFlow(opts = {}) {
     return m;
   }
 
+  /**
+   * 板块成分股当日涨停数：成分股 ∩ B3 快照里的涨停股。
+   * A1/A2 都不给这一列，线上口径也是「成分股 ∩ 当日涨停池」；这里复用本地 B3 快照，零额外请求。
+   * 覆盖率 <90% 返回 null（宁缺勿造，界面显示「—」）。
+   * @param {{sectorId:string, codes:Array<{code:string}>}} members
+   * @param {Map<string,object>|object} fundByCode
+   * @returns {?number}
+   */
+  function countSectorLimitUps(members, fundByCode) {
+    const map = fundBycodeToMap(fundByCode);
+    const codes = (members?.codes || []).map((c) => (typeof c === 'string' ? c : c?.code)).filter(Boolean).map(normStockCode);
+    if (!codes.length) return null;
+    let covered = 0;
+    let limitUp = 0;
+    for (const code of codes) {
+      const f = map.get(code);
+      if (!f || f.netInflow == null) continue;
+      covered += 1;
+      if (isLimitUp(code, f.name, f.changePct)) limitUp += 1;
+    }
+    return covered / codes.length >= 0.9 ? limitUp : null;
+  }
+
   return {
     fetchAll,
     snapshot,
     aggregateSectorFunds,
+    countSectorLimitUps,
     fundFlowUrl,
     file,
     stats: () => ({ ...stats, path: file }),
@@ -535,6 +574,7 @@ module.exports = {
   loadTokenFn,
   num,
   normStockCode,
+  isLimitUp,
   stripTags,
   parseHtmlRows,
   parsePageInfo,

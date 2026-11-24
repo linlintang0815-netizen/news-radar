@@ -231,7 +231,7 @@ const OVERSCAN = 8;
     const d = new Date(at);
     const now = new Date();
     const today = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-    const day = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(now.getDate())}`;
+    const day = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     return day === today ? hm : `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${hm}`;
   }
@@ -350,7 +350,9 @@ const OVERSCAN = 8;
     bits.push(`更新时间 ${fmtTime(payload.at)}`);
     bits.push(payload.marketStale ? '休市快照（涨速不参与打分）' : '盘中');
     const fund = payload.fund || {};
-    bits.push(fund.count ? `个股资金流 ${fund.count} 只` : '个股资金流 未取到');
+    // 资金流是独立快照（约 1 小时一轮），必须把它的时间显式写出来，
+    // 否则会被误读成和上方「更新时间」同一时刻的行情。
+    bits.push(fund.count ? `个股资金流 ${fund.count} 只（${fmtTime(fund.at)}）` : '个股资金流 未取到');
     const members = payload.members || {};
     bits.push(members.sectors ? `成分股 ${members.sectors} 板块（${members.source}）` : '成分股 未取到');
     if (!payload.tokenOk) bits.push('未配置 A4 token（已降级）');
@@ -405,6 +407,9 @@ const OVERSCAN = 8;
     const limit = document.createElement('td');
     limit.className = 'num';
     limit.textContent = fmtInt(row.limitUpCount);
+    limit.title = row.limitUpCount == null
+      ? '涨停数：成分股资金流覆盖不足（—）'
+      : '涨停数：成分股 ∩ 当日涨停（同花顺资金流快照）';
     tr.appendChild(limit);
 
     const strength = document.createElement('td');
