@@ -6,6 +6,11 @@
  * 写入用「临时文件 + rename」原子替换，避免写一半被杀掉留下坏 JSON。
  * 配置结构见 DEFAULTS；缺字段自动补默认值。
  *
+ * 版本 8：新增 ai（AI 汇总的 baseURL / model / temperature / timeoutMs / auto）。
+ *         API Key 刻意不进 config —— 该文件会被 config:get 广播给所有窗口，
+ *         Key 只存 userData/secrets.json 的 AI_API_KEY（可用 safeStorage 加密）。
+ * 版本 7：新增 theme（浅色系 + 蓝/绿/橙/紫强调色）；面板底色默认改浅色。
+ *         旧版遗留的 75% 黑 panelBg 自动迁移为浅色，用户自定义的颜色保留。
  * 版本 6：新增 visibleCodes —— 浮窗逐只显示/隐藏（对齐 StockWidget 的 checked）。
  *         语义见 DEFAULTS.visibleCodes 注释与 sanitizeVisibleCodes()。
  * 版本 5：浮窗对齐 StockWidget —— columns 扩成 10 个指标（新增 委比/均值/量比/
@@ -22,7 +27,13 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
-const CONFIG_VERSION = 6;
+const CONFIG_VERSION = 8;
+
+/** 全局配色：浅色系为底，差别只在强调色。顺序即管理窗口下拉顺序。 */
+const THEMES = Object.freeze(['blue', 'green', 'orange', 'purple']);
+const DEFAULT_THEME = 'blue';
+/** 旧版 panelBg 默认 75% 黑，浅色主题下要迁移掉（仅迁移这个精确值）。 */
+const LEGACY_DARK_PANEL_BG = Object.freeze({ r: 0, g: 0, b: 0, a: 191 });
 
 /**
  * 浮窗可用的显示列，顺序即默认顺序（对齐 StockWidget METRIC_SPECS）。
@@ -102,10 +113,12 @@ const DEFAULTS = Object.freeze({
   /** 排序方向：true = 降序（StockWidget descending 默认 True） */
   sortDescending: true,
   /**
-   * 面板底色 rgba 四分量。StockWidget 把它和整窗透明度分开调
-   * （bg 默认 {r:0,g:0,b:0,a:191} = 75% 黑，widget.py:236）。
+   * 面板底色 rgba 四分量（任务栏行情条）。浅色主题默认透明白，
+   * StockWidget 的 75% 黑是旧版默认值，版本 7 起自动迁移。
    */
-  panelBg: { r: 0, g: 0, b: 0, a: 191 },
+  panelBg: { r: 255, g: 255, b: 255, a: 230 },
+  /** 全局配色预设：blue | green | orange | purple */
+  theme: DEFAULT_THEME,
   /** 统一颜色：true = 所有指标用文字色；false = 按涨跌着色（选股王既有预期） */
   unicolor: false,
   /** 显示网格线（StockWidget grid_visible 默认 False） */
@@ -130,6 +143,17 @@ const DEFAULTS = Object.freeze({
     width: 0,
     /** 目标显示器 id，null = 主显示器 */
     displayId: null,
+  },
+  /**
+   * AI 汇总（OpenAI 兼容接口）。非敏感配置放这里，会随 config 广播给所有窗口；
+   * API Key 绝不在这里，见 userData/secrets.json 的 AI_API_KEY。
+   */
+  ai: {
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    temperature: 0.2,
+    timeoutMs: 300000,
+    auto: false,
   },
 });
 
@@ -229,6 +253,20 @@ function sanitizeFloatPaging(value) {
   return FLOAT_PAGING_MODES.includes(value) ? value : DEFAULTS.floatPaging;
 }
 
+function sanitizeTheme(value) {
+  return THEMES.includes(value) ? value : DEFAULT_THEME;
+}
+
+function isLegacyDarkPanelBg(bg) {
+  return (
+    bg &&
+    Number(bg.r) === LEGACY_DARK_PANEL_BG.r &&
+    Number(bg.g) === LEGACY_DARK_PANEL_BG.g &&
+    Number(bg.b) === LEGACY_DARK_PANEL_BG.b &&
+    Number(bg.a) === LEGACY_DARK_PANEL_BG.a
+  );
+}
+
 function sanitizeFloatPageInterval(value) {
   return Number.isFinite(value)
     ? Math.min(60, Math.max(1, Math.round(value)))
@@ -255,6 +293,24 @@ function sanitizeTaskbar(value) {
   };
 }
 
+function sanitizeAi(value) {
+  const src = value && typeof value === 'object' ? value : {};
+  const base = DEFAULTS.ai;
+  const baseUrl = typeof src.baseUrl === 'string' ? src.baseUrl.trim().replace(/\/+$/, '') : '';
+  return {
+    // 只收 http(s)，避免误填 file:// 之类的本地协议
+    baseUrl: /^https?:\/\//i.test(baseUrl) ? baseUrl.slice(0, 300) : base.baseUrl,
+    model: typeof src.model === 'string' && src.model.trim() ? src.model.trim().slice(0, 120) : base.model,
+    temperature: Number.isFinite(src.temperature)
+      ? Math.min(1, Math.max(0, src.temperature))
+      : base.temperature,
+    timeoutMs: Number.isFinite(src.timeoutMs)
+      ? Math.min(600000, Math.max(5000, Math.round(src.timeoutMs)))
+      : base.timeoutMs,
+    auto: Boolean(src.auto),
+  };
+}
+
 function normalize(raw) {
   const cfg = Object.assign({}, DEFAULTS, raw && typeof raw === 'object' ? raw : {});
   cfg.version = CONFIG_VERSION;
@@ -278,6 +334,12 @@ function normalize(raw) {
   cfg.sortKey = sanitizeSortKey(cfg.sortKey);
   cfg.sortDescending = cfg.sortDescending !== false;
   cfg.panelBg = sanitizePanelBg(cfg.panelBg);
+  cfg.theme = sanitizeTheme(cfg.theme);
+  // 版本 7：旧版默认的 75% 黑面板底色在浅色主题下会变成一条黑任务栏，
+  // 只在「仍是旧默认值」时迁移；用户自己调过的颜色一律保留。
+  if (Number(raw && raw.version) < 7 && isLegacyDarkPanelBg(raw && raw.panelBg)) {
+    cfg.panelBg = Object.assign({}, DEFAULTS.panelBg);
+  }
   cfg.unicolor = Boolean(cfg.unicolor);
   cfg.grid = Boolean(cfg.grid);
   cfg.marketTag = Boolean(cfg.marketTag);
@@ -288,6 +350,7 @@ function normalize(raw) {
   }
   cfg.fontSize = sanitizeFontSize(cfg.fontSize);
   cfg.taskbar = sanitizeTaskbar(cfg.taskbar);
+  cfg.ai = sanitizeAi(cfg.ai);
   return cfg;
 }
 
@@ -331,6 +394,7 @@ module.exports = {
   DEFAULT_COLUMNS,
   SORTABLE_COLUMNS,
   FLOAT_PAGING_MODES,
+  THEMES,
   TASKBAR_EDGES,
   configPath,
   load,

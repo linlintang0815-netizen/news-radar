@@ -252,9 +252,23 @@ function createFeed(options = {}) {
   }
 
   // ---------------------------------------------------------------- 轮询
+  /**
+   * 并发保护：同一时刻只允许一轮抓取。
+   * 必须在 finally 里复位 —— 否则第一轮抓完 polling 永远是 true，
+   * 定时 tick 和 ensureFresh() 都会在上面的 guard 直接返回，快讯永久停更。
+   * 抓取抛异常时同样要复位，让下一轮有机会重试。
+   */
   async function poll() {
     if (polling) return state.lastPollResult;
     polling = true;
+    try {
+      return await performPoll();
+    } finally {
+      polling = false;
+    }
+  }
+
+  async function performPoll() {
     const t0 = now();
     const deadline = t0 + POLL_FETCH_BUDGET_MS;
     const results = await fetchAllSources({ deadline, guard });

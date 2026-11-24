@@ -6,82 +6,116 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
     />
-    <title>板块 - 选股王桌面版</title>
+    <title>板块 / 题材 - 选股王桌面版</title>
+    <link rel="stylesheet" href="palette.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div id="sector">
-      <header>
-        <h1>板块</h1>
-        <span id="sectorStale" class="sector-badge" hidden>休市快照</span>
-        <span id="sectorState" class="hint">加载中…</span>
-        <button id="sectorRefresh" type="button">刷新</button>
-      </header>
-      <div id="sectorTabs" class="sector-tabs"></div>
-      <div id="sectorMeta" class="sector-meta"></div>
-      <div id="sectorTools" class="sector-tools" hidden>
-        <div class="sector-tools-row">
-          <input
-            id="sectorSearch"
-            class="sector-search"
-            type="text"
-            placeholder="搜索名称 / 代码 / 拼音首字母"
-            autocomplete="off"
-            spellcheck="false"
-          />
-          <select id="sectorSort" class="sector-sort" title="排序字段与方向">
-            <option value="changePct:desc" selected>涨幅 ↓</option>
-            <option value="changePct:asc">涨幅 ↑</option>
-            <option value="amount:desc">成交额 ↓</option>
-            <option value="amount:asc">成交额 ↑</option>
-            <option value="mainNetInflow:desc">主力净额 ↓</option>
-            <option value="mainNetInflow:asc">主力净额 ↑</option>
-            <option value="name:asc">名称 A→Z</option>
-            <option value="name:desc">名称 Z→A</option>
-          </select>
-          <button id="sectorSortDir" class="sector-dirbtn" type="button" title="切换升降序">↓</button>
-          <div class="seg" id="sectorDirFilter" role="group" aria-label="涨跌筛选">
-            <button type="button" data-v="all" class="active">全部</button>
-            <button type="button" data-v="up">上涨</button>
-            <button type="button" data-v="down">下跌</button>
+      <!-- 顶层视图切换：板块与题材共用一个窗口，托盘两个入口切到这里 -->
+      <nav id="viewTabs" class="view-tabs" role="tablist" aria-label="数据视图">
+        <button type="button" class="view-tab active" data-view="sector" role="tab" aria-selected="true">板块</button>
+        <button type="button" class="view-tab" data-view="theme" role="tab" aria-selected="false">题材排行</button>
+      </nav>
+
+      <section id="sectorView" class="view-pane">
+        <header>
+          <h1>板块</h1>
+          <span id="sectorStale" class="sector-badge" hidden>休市快照</span>
+          <span id="sectorState" class="hint">加载中…</span>
+          <button id="sectorRefresh" type="button">刷新</button>
+        </header>
+        <div id="sectorTabs" class="sector-tabs"></div>
+        <div id="sectorMeta" class="sector-meta"></div>
+        <div id="sectorTools" class="sector-tools" hidden>
+          <div class="sector-tools-row">
+            <input
+              id="sectorSearch"
+              class="sector-search"
+              type="text"
+              placeholder="搜索名称 / 代码 / 拼音首字母"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <select id="sectorSort" class="sector-sort" title="排序字段与方向">
+              <option value="changePct:desc" selected>涨幅 ↓</option>
+              <option value="changePct:asc">涨幅 ↑</option>
+              <option value="amount:desc">成交额 ↓</option>
+              <option value="amount:asc">成交额 ↑</option>
+              <option value="mainNetInflow:desc">主力净额 ↓</option>
+              <option value="mainNetInflow:asc">主力净额 ↑</option>
+              <option value="name:asc">名称 A→Z</option>
+              <option value="name:desc">名称 Z→A</option>
+            </select>
+            <button id="sectorSortDir" class="sector-dirbtn" type="button" title="切换升降序">↓</button>
+            <div class="seg" id="sectorDirFilter" role="group" aria-label="涨跌筛选">
+              <button type="button" data-v="all" class="active">全部</button>
+              <button type="button" data-v="up">上涨</button>
+              <button type="button" data-v="down">下跌</button>
+            </div>
+          </div>
+          <div class="sector-stats">
+            <span id="sectorStats"></span>
+            <span id="sectorKindCounts"></span>
           </div>
         </div>
-        <div class="sector-stats">
-          <span id="sectorStats"></span>
-          <span id="sectorKindCounts"></span>
+        <div id="sectorBody" class="sector-body">
+          <table id="sectorTable">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">板块</th>
+                <th class="num">涨跌幅</th>
+                <th class="num">主力净额</th>
+                <th class="num">成交额</th>
+                <th class="num">涨停</th>
+                <th class="num col-strength">强度</th>
+              </tr>
+            </thead>
+            <tbody id="sectorRows"></tbody>
+          </table>
+          <table id="sectorAllTable" hidden>
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">板块</th>
+                <th class="col-kind">类型</th>
+                <th class="num">最新价</th>
+                <th class="num">涨跌幅</th>
+                <th class="num">成交额</th>
+                <th class="num">主力净额</th>
+              </tr>
+            </thead>
+            <tbody id="sectorAllRows"></tbody>
+          </table>
         </div>
-      </div>
-      <div id="sectorBody" class="sector-body">
-        <table id="sectorTable">
-          <thead>
-            <tr>
-              <th class="col-rank">#</th>
-              <th class="col-name">板块</th>
-              <th class="num">涨跌幅</th>
-              <th class="num">主力净额</th>
-              <th class="num">成交额</th>
-              <th class="num">涨停</th>
-              <th class="num col-strength">强度</th>
-            </tr>
-          </thead>
-          <tbody id="sectorRows"></tbody>
-        </table>
-        <table id="sectorAllTable" hidden>
-          <thead>
-            <tr>
-              <th class="col-rank">#</th>
-              <th class="col-name">板块</th>
-              <th class="col-kind">类型</th>
-              <th class="num">最新价</th>
-              <th class="num">涨跌幅</th>
-              <th class="num">成交额</th>
-              <th class="num">主力净额</th>
-            </tr>
-          </thead>
-          <tbody id="sectorAllRows"></tbody>
-        </table>
-      </div>
+      </section>
+
+      <section id="themeView" class="view-pane" hidden>
+        <header>
+          <h1>题材排行</h1>
+          <span id="themeState" class="hint">加载中…</span>
+          <button id="themeRefresh" type="button">刷新</button>
+        </header>
+        <div id="themeMeta" class="theme-meta"></div>
+        <div id="themeBody" class="theme-body">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">题材</th>
+                <th class="num col-board-pct">板块涨幅</th>
+                <th class="col-board">锚定板块</th>
+                <th class="col-top">领涨股（按涨幅排序，含具体涨幅）</th>
+              </tr>
+            </thead>
+            <tbody id="themeRows"></tbody>
+          </table>
+          <div id="themeEmpty" class="theme-empty" hidden>暂无数据</div>
+        </div>
+      </section>
     </div>
     <script src="sector.js"></script>
+    <script src="theme.js"></script>
   </body>
 </html>

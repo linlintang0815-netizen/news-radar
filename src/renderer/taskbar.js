@@ -37,12 +37,28 @@ function formatPercent(value) {
   return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 }
 
-function timeOf(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
+/**
+ * 与浮窗同口径：显示行情自带时间，跨天带日期前缀。
+ * 周末 / 节假日没有新行情时，不会再拿拉取时刻冒充行情时间。
+ */
+function quoteClockOf(payload) {
+  const raw = payload && (payload.dataAt || payload.at);
+  if (!raw) return '';
+  const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return '';
   const p = (v) => String(v).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+  const clock = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  const today = new Date();
+  const sameDay =
+    d.getFullYear() === today.getFullYear() &&
+    d.getMonth() === today.getMonth() &&
+    d.getDate() === today.getDate();
+  if (sameDay) return clock;
+  const date =
+    d.getFullYear() === today.getFullYear()
+      ? `${p(d.getMonth() + 1)}-${p(d.getDate())}`
+      : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${date} ${clock}`;
 }
 
 function makeItem(quote) {
@@ -106,7 +122,7 @@ function render() {
     for (const quote of quotes) track.appendChild(makeItem(quote));
     const tail = document.createElement('div');
     tail.className = 'tk-note';
-    setText(tail, timeOf(state.payload.at));
+    setText(tail, quoteClockOf(state.payload));
     track.appendChild(tail);
   }
   requestAnimationFrame(updateMarquee);

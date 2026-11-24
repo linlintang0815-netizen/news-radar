@@ -1,0 +1,4901 @@
+{
+  "last_update": "2026-10-27",
+  "codes": {
+    "bj899050": {
+      "code": "899050",
+      "market": "bj",
+      "type": "指",
+      "name": "北证50",
+      "name_en": "",
+      "py": "beizheng50",
+      "abbr": "bz50"
+    },
+    "bj899601": {
+      "code": "899601",
+      "market": "bj",
+      "type": "指",
+      "name": "北证专精特新",
+      "name_en": "",
+      "py": "beizhengzhuanjingtexin",
+      "abbr": "bzzjtx"
+    },
+    "sh000001": {
+      "code": "000001",
+      "market": "sh",
+      "type": "指",
+      "name": "上证指数",
+      "name_en": "",
+      "py": "shangzhengzhishu",
+      "abbr": "szzs"
+    },
+    "sh000002": {
+      "code": "000002",
+      "market": "sh",
+      "type": "指",
+      "name": "A股指数",
+      "name_en": "",
+      "py": "aguzhishu",
+      "abbr": "agzs"
+    },
+    "sh000003": {
+      "code": "000003",
+      "market": "sh",
+      "type": "指",
+      "name": "B股指数",
+      "name_en": "",
+      "py": "bguzhishu",
+      "abbr": "bgzs"
+    },
+    "sh000004": {
+      "code": "000004",
+      "market": "sh",
+      "type": "指",
+      "name": "工业指数",
+      "name_en": "",
+      "py": "gongyezhishu",
+      "abbr": "gyzs"
+    },
+    "sh000005": {
+      "code": "000005",
+      "market": "sh",
+      "type": "指",
+      "name": "商业指数",
+      "name_en": "",
+      "py": "shangyezhishu",
+      "abbr": "syzs"
+    },
+    "sh000006": {
+      "code": "000006",
+      "market": "sh",
+      "type": "指",
+      "name": "地产指数",
+      "name_en": "",
+      "py": "dichanzhishu",
+      "abbr": "dczs"
+    },
+    "sh000007": {
+      "code": "000007",
+      "market": "sh",
+      "type": "指",
+      "name": "公用指数",
+      "name_en": "",
+      "py": "gongyongzhishu",
+      "abbr": "gyzs"
+    },
+    "sh000008": {
+      "code": "000008",
+      "market": "sh",
+      "type": "指",
+      "name": "综合指数",
+      "name_en": "",
+      "py": "zonghezhishu",
+      "abbr": "zhzs"
+    },
+    "sh000009": {
+      "code": "000009",
+      "market": "sh",
+      "type": "指",
+      "name": "上证380",
+      "name_en": "",
+      "py": "shangzheng380",
+      "abbr": "sz380"
+    },
+    "sh000010": {
+      "code": "000010",
+      "market": "sh",
+      "type": "指",
+      "name": "上证180",
+      "name_en": "",
+      "py": "shangzheng180",
+      "abbr": "sz180"
+    },
+    "sh000011": {
+      "code": "000011",
+      "market": "sh",
+      "type": "指",
+      "name": "基金指数",
+      "name_en": "",
+      "py": "jijinzhishu",
+      "abbr": "jjzs"
+    },
+    "sh000012": {
+      "code": "000012",
+      "market": "sh",
+      "type": "指",
+      "name": "国债指数",
+      "name_en": "",
+      "py": "guozhaizhishu",
+      "abbr": "gzzs"
+    },
+    "sh000015": {
+      "code": "000015",
+      "market": "sh",
+      "type": "指",
+      "name": "红利指数",
+      "name_en": "",
+      "py": "honglizhishu",
+      "abbr": "hlzs"
+    },
+    "sh000016": {
+      "code": "000016",
+      "market": "sh",
+      "type": "指",
+      "name": "上证50",
+      "name_en": "",
+      "py": "shangzheng50",
+      "abbr": "sz50"
+    },
+    "sh000017": {
+      "code": "000017",
+      "market": "sh",
+      "type": "指",
+      "name": "新综指",
+      "name_en": "",
+      "py": "xinzongzhi",
+      "abbr": "xzz"
+    },
+    "sh000018": {
+      "code": "000018",
+      "market": "sh",
+      "type": "指",
+      "name": "180金融",
+      "name_en": "",
+      "py": "180jinrong",
+      "abbr": "180jr"
+    },
+    "sh000019": {
+      "code": "000019",
+      "market": "sh",
+      "type": "指",
+      "name": "治理指数",
+      "name_en": "",
+      "py": "zhilizhishu",
+      "abbr": "zlzs"
+    },
+    "sh000020": {
+      "code": "000020",
+      "market": "sh",
+      "type": "指",
+      "name": "中型综指",
+      "name_en": "",
+      "py": "zhongxingzongzhi",
+      "abbr": "zxzz"
+    },
+    "sh000021": {
+      "code": "000021",
+      "market": "sh",
+      "type": "指",
+      "name": "180治理",
+      "name_en": "",
+      "py": "180zhili",
+      "abbr": "180zl"
+    },
+    "sh000022": {
+      "code": "000022",
+      "market": "sh",
+      "type": "指",
+      "name": "沪公司债",
+      "name_en": "",
+      "py": "hugongsizhai",
+      "abbr": "hgsz"
+    },
+    "sh000025": {
+      "code": "000025",
+      "market": "sh",
+      "type": "指",
+      "name": "180基建",
+      "name_en": "",
+      "py": "180jijian",
+      "abbr": "180jj"
+    },
+    "sh000026": {
+      "code": "000026",
+      "market": "sh",
+      "type": "指",
+      "name": "180资源",
+      "name_en": "",
+      "py": "180ziyuan",
+      "abbr": "180zy"
+    },
+    "sh000027": {
+      "code": "000027",
+      "market": "sh",
+      "type": "指",
+      "name": "180运输",
+      "name_en": "",
+      "py": "180yunshu",
+      "abbr": "180ys"
+    },
+    "sh000028": {
+      "code": "000028",
+      "market": "sh",
+      "type": "指",
+      "name": "180成长",
+      "name_en": "",
+      "py": "180chengzhang",
+      "abbr": "180cz"
+    },
+    "sh000029": {
+      "code": "000029",
+      "market": "sh",
+      "type": "指",
+      "name": "180价值",
+      "name_en": "",
+      "py": "180jiazhi",
+      "abbr": "180jz"
+    },
+    "sh000030": {
+      "code": "000030",
+      "market": "sh",
+      "type": "指",
+      "name": "180R成长",
+      "name_en": "",
+      "py": "180rchengzhang",
+      "abbr": "180rcz"
+    },
+    "sh000031": {
+      "code": "000031",
+      "market": "sh",
+      "type": "指",
+      "name": "180R价值",
+      "name_en": "",
+      "py": "180rjiazhi",
+      "abbr": "180rjz"
+    },
+    "sh000032": {
+      "code": "000032",
+      "market": "sh",
+      "type": "指",
+      "name": "上证能源",
+      "name_en": "",
+      "py": "shangzhengnengyuan",
+      "abbr": "szny"
+    },
+    "sh000033": {
+      "code": "000033",
+      "market": "sh",
+      "type": "指",
+      "name": "上证材料",
+      "name_en": "",
+      "py": "shangzhengcailiao",
+      "abbr": "szcl"
+    },
+    "sh000034": {
+      "code": "000034",
+      "market": "sh",
+      "type": "指",
+      "name": "上证工业",
+      "name_en": "",
+      "py": "shangzhenggongye",
+      "abbr": "szgy"
+    },
+    "sh000035": {
+      "code": "000035",
+      "market": "sh",
+      "type": "指",
+      "name": "上证可选",
+      "name_en": "",
+      "py": "shangzhengkexuan",
+      "abbr": "szkx"
+    },
+    "sh000036": {
+      "code": "000036",
+      "market": "sh",
+      "type": "指",
+      "name": "上证消费",
+      "name_en": "",
+      "py": "shangzhengxiaofei",
+      "abbr": "szxf"
+    },
+    "sh000037": {
+      "code": "000037",
+      "market": "sh",
+      "type": "指",
+      "name": "上证医药",
+      "name_en": "",
+      "py": "shangzhengyiyao",
+      "abbr": "szyy"
+    },
+    "sh000038": {
+      "code": "000038",
+      "market": "sh",
+      "type": "指",
+      "name": "上证金融",
+      "name_en": "",
+      "py": "shangzhengjinrong",
+      "abbr": "szjr"
+    },
+    "sh000039": {
+      "code": "000039",
+      "market": "sh",
+      "type": "指",
+      "name": "上证信息",
+      "name_en": "",
+      "py": "shangzhengxinxi",
+      "abbr": "szxx"
+    },
+    "sh000040": {
+      "code": "000040",
+      "market": "sh",
+      "type": "指",
+      "name": "上证通信",
+      "name_en": "",
+      "py": "shangzhengtongxin",
+      "abbr": "sztx"
+    },
+    "sh000041": {
+      "code": "000041",
+      "market": "sh",
+      "type": "指",
+      "name": "上证公用",
+      "name_en": "",
+      "py": "shangzhenggongyong",
+      "abbr": "szgy"
+    },
+    "sh000042": {
+      "code": "000042",
+      "market": "sh",
+      "type": "指",
+      "name": "上证央企",
+      "name_en": "",
+      "py": "shangzhengyangqi",
+      "abbr": "szyq"
+    },
+    "sh000043": {
+      "code": "000043",
+      "market": "sh",
+      "type": "指",
+      "name": "超大盘",
+      "name_en": "",
+      "py": "chaodapan",
+      "abbr": "cdp"
+    },
+    "sh000044": {
+      "code": "000044",
+      "market": "sh",
+      "type": "指",
+      "name": "上证中盘",
+      "name_en": "",
+      "py": "shangzhengzhongpan",
+      "abbr": "szzp"
+    },
+    "sh000045": {
+      "code": "000045",
+      "market": "sh",
+      "type": "指",
+      "name": "上证小盘",
+      "name_en": "",
+      "py": "shangzhengxiaopan",
+      "abbr": "szxp"
+    },
+    "sh000046": {
+      "code": "000046",
+      "market": "sh",
+      "type": "指",
+      "name": "上证中小",
+      "name_en": "",
+      "py": "shangzhengzhongxiao",
+      "abbr": "szzx"
+    },
+    "sh000047": {
+      "code": "000047",
+      "market": "sh",
+      "type": "指",
+      "name": "上证全指",
+      "name_en": "",
+      "py": "shangzhengquanzhi",
+      "abbr": "szqz"
+    },
+    "sh000048": {
+      "code": "000048",
+      "market": "sh",
+      "type": "指",
+      "name": "责任指数",
+      "name_en": "",
+      "py": "zerenzhishu",
+      "abbr": "zrzs"
+    },
+    "sh000049": {
+      "code": "000049",
+      "market": "sh",
+      "type": "指",
+      "name": "上证民企",
+      "name_en": "",
+      "py": "shangzhengminqi",
+      "abbr": "szmq"
+    },
+    "sh000050": {
+      "code": "000050",
+      "market": "sh",
+      "type": "指",
+      "name": "50等权",
+      "name_en": "",
+      "py": "50dengquan",
+      "abbr": "50dq"
+    },
+    "sh000051": {
+      "code": "000051",
+      "market": "sh",
+      "type": "指",
+      "name": "180等权",
+      "name_en": "",
+      "py": "180dengquan",
+      "abbr": "180dq"
+    },
+    "sh000052": {
+      "code": "000052",
+      "market": "sh",
+      "type": "指",
+      "name": "50基本",
+      "name_en": "",
+      "py": "50jiben",
+      "abbr": "50jb"
+    },
+    "sh000053": {
+      "code": "000053",
+      "market": "sh",
+      "type": "指",
+      "name": "180基本",
+      "name_en": "",
+      "py": "180jiben",
+      "abbr": "180jb"
+    },
+    "sh000054": {
+      "code": "000054",
+      "market": "sh",
+      "type": "指",
+      "name": "上证海外",
+      "name_en": "",
+      "py": "shangzhenghaiwai",
+      "abbr": "szhw"
+    },
+    "sh000055": {
+      "code": "000055",
+      "market": "sh",
+      "type": "指",
+      "name": "上证地企",
+      "name_en": "",
+      "py": "shangzhengdiqi",
+      "abbr": "szdq"
+    },
+    "sh000056": {
+      "code": "000056",
+      "market": "sh",
+      "type": "指",
+      "name": "上证国企",
+      "name_en": "",
+      "py": "shangzhengguoqi",
+      "abbr": "szgq"
+    },
+    "sh000057": {
+      "code": "000057",
+      "market": "sh",
+      "type": "指",
+      "name": "全指成长",
+      "name_en": "",
+      "py": "quanzhichengzhang",
+      "abbr": "qzcz"
+    },
+    "sh000058": {
+      "code": "000058",
+      "market": "sh",
+      "type": "指",
+      "name": "全指价值",
+      "name_en": "",
+      "py": "quanzhijiazhi",
+      "abbr": "qzjz"
+    },
+    "sh000059": {
+      "code": "000059",
+      "market": "sh",
+      "type": "指",
+      "name": "全R成长",
+      "name_en": "",
+      "py": "quanrchengzhang",
+      "abbr": "qrcz"
+    },
+    "sh000060": {
+      "code": "000060",
+      "market": "sh",
+      "type": "指",
+      "name": "全R价值",
+      "name_en": "",
+      "py": "quanrjiazhi",
+      "abbr": "qrjz"
+    },
+    "sh000061": {
+      "code": "000061",
+      "market": "sh",
+      "type": "指",
+      "name": "沪企债30",
+      "name_en": "",
+      "py": "huqizhai30",
+      "abbr": "hqz30"
+    },
+    "sh000062": {
+      "code": "000062",
+      "market": "sh",
+      "type": "指",
+      "name": "上证沪企",
+      "name_en": "",
+      "py": "shangzhenghuqi",
+      "abbr": "szhq"
+    },
+    "sh000063": {
+      "code": "000063",
+      "market": "sh",
+      "type": "指",
+      "name": "上证周期",
+      "name_en": "",
+      "py": "shangzhengzhouqi",
+      "abbr": "szzq"
+    },
+    "sh000064": {
+      "code": "000064",
+      "market": "sh",
+      "type": "指",
+      "name": "非周期",
+      "name_en": "",
+      "py": "feizhouqi",
+      "abbr": "fzq"
+    },
+    "sh000065": {
+      "code": "000065",
+      "market": "sh",
+      "type": "指",
+      "name": "上证龙头",
+      "name_en": "",
+      "py": "shangzhenglongtou",
+      "abbr": "szlt"
+    },
+    "sh000066": {
+      "code": "000066",
+      "market": "sh",
+      "type": "指",
+      "name": "上证商品",
+      "name_en": "",
+      "py": "shangzhengshangpin",
+      "abbr": "szsp"
+    },
+    "sh000067": {
+      "code": "000067",
+      "market": "sh",
+      "type": "指",
+      "name": "上证新兴",
+      "name_en": "",
+      "py": "shangzhengxinxing",
+      "abbr": "szxx"
+    },
+    "sh000068": {
+      "code": "000068",
+      "market": "sh",
+      "type": "指",
+      "name": "上证资源",
+      "name_en": "",
+      "py": "shangzhengziyuan",
+      "abbr": "szzy"
+    },
+    "sh000069": {
+      "code": "000069",
+      "market": "sh",
+      "type": "指",
+      "name": "消费80",
+      "name_en": "",
+      "py": "xiaofei80",
+      "abbr": "xf80"
+    },
+    "sh000070": {
+      "code": "000070",
+      "market": "sh",
+      "type": "指",
+      "name": "能源等权",
+      "name_en": "",
+      "py": "nengyuandengquan",
+      "abbr": "nydq"
+    },
+    "sh000071": {
+      "code": "000071",
+      "market": "sh",
+      "type": "指",
+      "name": "材料等权",
+      "name_en": "",
+      "py": "cailiaodengquan",
+      "abbr": "cldq"
+    },
+    "sh000072": {
+      "code": "000072",
+      "market": "sh",
+      "type": "指",
+      "name": "工业等权",
+      "name_en": "",
+      "py": "gongyedengquan",
+      "abbr": "gydq"
+    },
+    "sh000073": {
+      "code": "000073",
+      "market": "sh",
+      "type": "指",
+      "name": "可选等权",
+      "name_en": "",
+      "py": "kexuandengquan",
+      "abbr": "kxdq"
+    },
+    "sh000074": {
+      "code": "000074",
+      "market": "sh",
+      "type": "指",
+      "name": "消费等权",
+      "name_en": "",
+      "py": "xiaofeidengquan",
+      "abbr": "xfdq"
+    },
+    "sh000075": {
+      "code": "000075",
+      "market": "sh",
+      "type": "指",
+      "name": "医药等权",
+      "name_en": "",
+      "py": "yiyaodengquan",
+      "abbr": "yydq"
+    },
+    "sh000076": {
+      "code": "000076",
+      "market": "sh",
+      "type": "指",
+      "name": "金融等权",
+      "name_en": "",
+      "py": "jinrongdengquan",
+      "abbr": "jrdq"
+    },
+    "sh000077": {
+      "code": "000077",
+      "market": "sh",
+      "type": "指",
+      "name": "信息等权",
+      "name_en": "",
+      "py": "xinxidengquan",
+      "abbr": "xxdq"
+    },
+    "sh000078": {
+      "code": "000078",
+      "market": "sh",
+      "type": "指",
+      "name": "通信等权",
+      "name_en": "",
+      "py": "tongxindengquan",
+      "abbr": "txdq"
+    },
+    "sh000079": {
+      "code": "000079",
+      "market": "sh",
+      "type": "指",
+      "name": "公用等权",
+      "name_en": "",
+      "py": "gongyongdengquan",
+      "abbr": "gydq"
+    },
+    "sh000090": {
+      "code": "000090",
+      "market": "sh",
+      "type": "指",
+      "name": "上证流通",
+      "name_en": "",
+      "py": "shangzhengliutong",
+      "abbr": "szlt"
+    },
+    "sh000091": {
+      "code": "000091",
+      "market": "sh",
+      "type": "指",
+      "name": "沪财中小",
+      "name_en": "",
+      "py": "hucaizhongxiao",
+      "abbr": "hczx"
+    },
+    "sh000092": {
+      "code": "000092",
+      "market": "sh",
+      "type": "指",
+      "name": "资源50",
+      "name_en": "",
+      "py": "ziyuan50",
+      "abbr": "zy50"
+    },
+    "sh000093": {
+      "code": "000093",
+      "market": "sh",
+      "type": "指",
+      "name": "180分层",
+      "name_en": "",
+      "py": "180fenceng",
+      "abbr": "180fc"
+    },
+    "sh000094": {
+      "code": "000094",
+      "market": "sh",
+      "type": "指",
+      "name": "上证上游",
+      "name_en": "",
+      "py": "shangzhengshangyou",
+      "abbr": "szsy"
+    },
+    "sh000095": {
+      "code": "000095",
+      "market": "sh",
+      "type": "指",
+      "name": "上证中游",
+      "name_en": "",
+      "py": "shangzhengzhongyou",
+      "abbr": "szzy"
+    },
+    "sh000096": {
+      "code": "000096",
+      "market": "sh",
+      "type": "指",
+      "name": "上证下游",
+      "name_en": "",
+      "py": "shangzhengxiayou",
+      "abbr": "szxy"
+    },
+    "sh000097": {
+      "code": "000097",
+      "market": "sh",
+      "type": "指",
+      "name": "高端装备",
+      "name_en": "",
+      "py": "gaoduanzhuangbei",
+      "abbr": "gdzb"
+    },
+    "sh000098": {
+      "code": "000098",
+      "market": "sh",
+      "type": "指",
+      "name": "上证F200",
+      "name_en": "",
+      "py": "shangzhengf200",
+      "abbr": "szf200"
+    },
+    "sh000099": {
+      "code": "000099",
+      "market": "sh",
+      "type": "指",
+      "name": "上证F300",
+      "name_en": "",
+      "py": "shangzhengf300",
+      "abbr": "szf300"
+    },
+    "sh000100": {
+      "code": "000100",
+      "market": "sh",
+      "type": "指",
+      "name": "上证F500",
+      "name_en": "",
+      "py": "shangzhengf500",
+      "abbr": "szf500"
+    },
+    "sh000101": {
+      "code": "000101",
+      "market": "sh",
+      "type": "指",
+      "name": "5年信用",
+      "name_en": "",
+      "py": "5nianxinyong",
+      "abbr": "5nxy"
+    },
+    "sh000102": {
+      "code": "000102",
+      "market": "sh",
+      "type": "指",
+      "name": "沪投资品",
+      "name_en": "",
+      "py": "hutouzipin",
+      "abbr": "htzp"
+    },
+    "sh000103": {
+      "code": "000103",
+      "market": "sh",
+      "type": "指",
+      "name": "沪消费品",
+      "name_en": "",
+      "py": "huxiaofeipin",
+      "abbr": "hxfp"
+    },
+    "sh000104": {
+      "code": "000104",
+      "market": "sh",
+      "type": "指",
+      "name": "380能源",
+      "name_en": "",
+      "py": "380nengyuan",
+      "abbr": "380ny"
+    },
+    "sh000105": {
+      "code": "000105",
+      "market": "sh",
+      "type": "指",
+      "name": "380材料",
+      "name_en": "",
+      "py": "380cailiao",
+      "abbr": "380cl"
+    },
+    "sh000106": {
+      "code": "000106",
+      "market": "sh",
+      "type": "指",
+      "name": "380工业",
+      "name_en": "",
+      "py": "380gongye",
+      "abbr": "380gy"
+    },
+    "sh000107": {
+      "code": "000107",
+      "market": "sh",
+      "type": "指",
+      "name": "380可选",
+      "name_en": "",
+      "py": "380kexuan",
+      "abbr": "380kx"
+    },
+    "sh000108": {
+      "code": "000108",
+      "market": "sh",
+      "type": "指",
+      "name": "380消费",
+      "name_en": "",
+      "py": "380xiaofei",
+      "abbr": "380xf"
+    },
+    "sh000109": {
+      "code": "000109",
+      "market": "sh",
+      "type": "指",
+      "name": "380医药",
+      "name_en": "",
+      "py": "380yiyao",
+      "abbr": "380yy"
+    },
+    "sh000110": {
+      "code": "000110",
+      "market": "sh",
+      "type": "指",
+      "name": "380金融",
+      "name_en": "",
+      "py": "380jinrong",
+      "abbr": "380jr"
+    },
+    "sh000111": {
+      "code": "000111",
+      "market": "sh",
+      "type": "指",
+      "name": "380信息",
+      "name_en": "",
+      "py": "380xinxi",
+      "abbr": "380xx"
+    },
+    "sh000112": {
+      "code": "000112",
+      "market": "sh",
+      "type": "指",
+      "name": "380通信",
+      "name_en": "",
+      "py": "380tongxin",
+      "abbr": "380tx"
+    },
+    "sh000113": {
+      "code": "000113",
+      "market": "sh",
+      "type": "指",
+      "name": "380公用",
+      "name_en": "",
+      "py": "380gongyong",
+      "abbr": "380gy"
+    },
+    "sh000114": {
+      "code": "000114",
+      "market": "sh",
+      "type": "指",
+      "name": "持续产业",
+      "name_en": "",
+      "py": "chixuchanye",
+      "abbr": "cxcy"
+    },
+    "sh000115": {
+      "code": "000115",
+      "market": "sh",
+      "type": "指",
+      "name": "380等权",
+      "name_en": "",
+      "py": "380dengquan",
+      "abbr": "380dq"
+    },
+    "sh000116": {
+      "code": "000116",
+      "market": "sh",
+      "type": "指",
+      "name": "信用100",
+      "name_en": "",
+      "py": "xinyong100",
+      "abbr": "xy100"
+    },
+    "sh000117": {
+      "code": "000117",
+      "market": "sh",
+      "type": "指",
+      "name": "380成长",
+      "name_en": "",
+      "py": "380chengzhang",
+      "abbr": "380cz"
+    },
+    "sh000118": {
+      "code": "000118",
+      "market": "sh",
+      "type": "指",
+      "name": "380价值",
+      "name_en": "",
+      "py": "380jiazhi",
+      "abbr": "380jz"
+    },
+    "sh000119": {
+      "code": "000119",
+      "market": "sh",
+      "type": "指",
+      "name": "380R成长",
+      "name_en": "",
+      "py": "380rchengzhang",
+      "abbr": "380rcz"
+    },
+    "sh000120": {
+      "code": "000120",
+      "market": "sh",
+      "type": "指",
+      "name": "380R价值",
+      "name_en": "",
+      "py": "380rjiazhi",
+      "abbr": "380rjz"
+    },
+    "sh000121": {
+      "code": "000121",
+      "market": "sh",
+      "type": "指",
+      "name": "医药主题",
+      "name_en": "",
+      "py": "yiyaozhuti",
+      "abbr": "yyzt"
+    },
+    "sh000122": {
+      "code": "000122",
+      "market": "sh",
+      "type": "指",
+      "name": "上证农业",
+      "name_en": "",
+      "py": "shangzhengnongye",
+      "abbr": "szny"
+    },
+    "sh000123": {
+      "code": "000123",
+      "market": "sh",
+      "type": "指",
+      "name": "180动态",
+      "name_en": "",
+      "py": "180dongtai",
+      "abbr": "180dt"
+    },
+    "sh000125": {
+      "code": "000125",
+      "market": "sh",
+      "type": "指",
+      "name": "180稳定",
+      "name_en": "",
+      "py": "180wending",
+      "abbr": "180wd"
+    },
+    "sh000126": {
+      "code": "000126",
+      "market": "sh",
+      "type": "指",
+      "name": "消费50",
+      "name_en": "",
+      "py": "xiaofei50",
+      "abbr": "xf50"
+    },
+    "sh000128": {
+      "code": "000128",
+      "market": "sh",
+      "type": "指",
+      "name": "380基本",
+      "name_en": "",
+      "py": "380jiben",
+      "abbr": "380jb"
+    },
+    "sh000129": {
+      "code": "000129",
+      "market": "sh",
+      "type": "指",
+      "name": "180波动",
+      "name_en": "",
+      "py": "180bodong",
+      "abbr": "180bd"
+    },
+    "sh000130": {
+      "code": "000130",
+      "market": "sh",
+      "type": "指",
+      "name": "380波动",
+      "name_en": "",
+      "py": "380bodong",
+      "abbr": "380bd"
+    },
+    "sh000131": {
+      "code": "000131",
+      "market": "sh",
+      "type": "指",
+      "name": "上证高新",
+      "name_en": "",
+      "py": "shangzhenggaoxin",
+      "abbr": "szgx"
+    },
+    "sh000132": {
+      "code": "000132",
+      "market": "sh",
+      "type": "指",
+      "name": "上证100",
+      "name_en": "",
+      "py": "shangzheng100",
+      "abbr": "sz100"
+    },
+    "sh000133": {
+      "code": "000133",
+      "market": "sh",
+      "type": "指",
+      "name": "上证150",
+      "name_en": "",
+      "py": "shangzheng150",
+      "abbr": "sz150"
+    },
+    "sh000134": {
+      "code": "000134",
+      "market": "sh",
+      "type": "指",
+      "name": "上证银行",
+      "name_en": "",
+      "py": "shangzhengyinhang",
+      "abbr": "szyh"
+    },
+    "sh000135": {
+      "code": "000135",
+      "market": "sh",
+      "type": "指",
+      "name": "180高贝",
+      "name_en": "",
+      "py": "180gaobei",
+      "abbr": "180gb"
+    },
+    "sh000136": {
+      "code": "000136",
+      "market": "sh",
+      "type": "指",
+      "name": "180低贝",
+      "name_en": "",
+      "py": "180dibei",
+      "abbr": "180db"
+    },
+    "sh000137": {
+      "code": "000137",
+      "market": "sh",
+      "type": "指",
+      "name": "380高贝",
+      "name_en": "",
+      "py": "380gaobei",
+      "abbr": "380gb"
+    },
+    "sh000138": {
+      "code": "000138",
+      "market": "sh",
+      "type": "指",
+      "name": "380低贝",
+      "name_en": "",
+      "py": "380dibei",
+      "abbr": "380db"
+    },
+    "sh000139": {
+      "code": "000139",
+      "market": "sh",
+      "type": "指",
+      "name": "上证转债",
+      "name_en": "",
+      "py": "shangzhengzhuanzhai",
+      "abbr": "szzz"
+    },
+    "sh000141": {
+      "code": "000141",
+      "market": "sh",
+      "type": "指",
+      "name": "380动态",
+      "name_en": "",
+      "py": "380dongtai",
+      "abbr": "380dt"
+    },
+    "sh000142": {
+      "code": "000142",
+      "market": "sh",
+      "type": "指",
+      "name": "380稳定",
+      "name_en": "",
+      "py": "380wending",
+      "abbr": "380wd"
+    },
+    "sh000145": {
+      "code": "000145",
+      "market": "sh",
+      "type": "指",
+      "name": "优势资源",
+      "name_en": "",
+      "py": "youshiziyuan",
+      "abbr": "yszy"
+    },
+    "sh000146": {
+      "code": "000146",
+      "market": "sh",
+      "type": "指",
+      "name": "优势制造",
+      "name_en": "",
+      "py": "youshizhizao",
+      "abbr": "yszz"
+    },
+    "sh000147": {
+      "code": "000147",
+      "market": "sh",
+      "type": "指",
+      "name": "优势消费",
+      "name_en": "",
+      "py": "youshixiaofei",
+      "abbr": "ysxf"
+    },
+    "sh000148": {
+      "code": "000148",
+      "market": "sh",
+      "type": "指",
+      "name": "消费领先",
+      "name_en": "",
+      "py": "xiaofeilingxian",
+      "abbr": "xflx"
+    },
+    "sh000149": {
+      "code": "000149",
+      "market": "sh",
+      "type": "指",
+      "name": "180红利",
+      "name_en": "",
+      "py": "180hongli",
+      "abbr": "180hl"
+    },
+    "sh000150": {
+      "code": "000150",
+      "market": "sh",
+      "type": "指",
+      "name": "380红利",
+      "name_en": "",
+      "py": "380hongli",
+      "abbr": "380hl"
+    },
+    "sh000151": {
+      "code": "000151",
+      "market": "sh",
+      "type": "指",
+      "name": "上国红利",
+      "name_en": "",
+      "py": "shangguohongli",
+      "abbr": "sghl"
+    },
+    "sh000152": {
+      "code": "000152",
+      "market": "sh",
+      "type": "指",
+      "name": "上央红利",
+      "name_en": "",
+      "py": "shangyanghongli",
+      "abbr": "syhl"
+    },
+    "sh000153": {
+      "code": "000153",
+      "market": "sh",
+      "type": "指",
+      "name": "上民红利",
+      "name_en": "",
+      "py": "shangminhongli",
+      "abbr": "smhl"
+    },
+    "sh000155": {
+      "code": "000155",
+      "market": "sh",
+      "type": "指",
+      "name": "市值百强",
+      "name_en": "",
+      "py": "shizhibaiqiang",
+      "abbr": "szbq"
+    },
+    "sh000158": {
+      "code": "000158",
+      "market": "sh",
+      "type": "指",
+      "name": "上证环保",
+      "name_en": "",
+      "py": "shangzhenghuanbao",
+      "abbr": "szhb"
+    },
+    "sh000159": {
+      "code": "000159",
+      "market": "sh",
+      "type": "指",
+      "name": "沪股通",
+      "name_en": "",
+      "py": "hugutong",
+      "abbr": "hgt"
+    },
+    "sh000160": {
+      "code": "000160",
+      "market": "sh",
+      "type": "指",
+      "name": "沪新丝路",
+      "name_en": "",
+      "py": "huxinsilu",
+      "abbr": "hxsl"
+    },
+    "sh000161": {
+      "code": "000161",
+      "market": "sh",
+      "type": "指",
+      "name": "沪中国造",
+      "name_en": "",
+      "py": "huzhongguozao",
+      "abbr": "hzgz"
+    },
+    "sh000162": {
+      "code": "000162",
+      "market": "sh",
+      "type": "指",
+      "name": "沪互联+",
+      "name_en": "",
+      "py": "huhulian+",
+      "abbr": "hhl+"
+    },
+    "sh000300": {
+      "code": "000300",
+      "market": "sh",
+      "type": "指",
+      "name": "沪深300",
+      "name_en": "",
+      "py": "hushen300",
+      "abbr": "hs300"
+    },
+    "sh000510": {
+      "code": "000510",
+      "market": "sh",
+      "type": "指",
+      "name": "中证A500",
+      "name_en": "",
+      "py": "zhongzhenga500",
+      "abbr": "zza500"
+    },
+    "sh000680": {
+      "code": "000680",
+      "market": "sh",
+      "type": "指",
+      "name": "科创综指",
+      "name_en": "",
+      "py": "kechuangzongzhi",
+      "abbr": "kczz"
+    },
+    "sh000681": {
+      "code": "000681",
+      "market": "sh",
+      "type": "指",
+      "name": "科创价格",
+      "name_en": "",
+      "py": "kechuangjiage",
+      "abbr": "kcjg"
+    },
+    "sh000682": {
+      "code": "000682",
+      "market": "sh",
+      "type": "指",
+      "name": "科创信息",
+      "name_en": "",
+      "py": "kechuangxinxi",
+      "abbr": "kcxx"
+    },
+    "sh000683": {
+      "code": "000683",
+      "market": "sh",
+      "type": "指",
+      "name": "科创生物",
+      "name_en": "",
+      "py": "kechuangshengwu",
+      "abbr": "kcsw"
+    },
+    "sh000685": {
+      "code": "000685",
+      "market": "sh",
+      "type": "指",
+      "name": "科创芯片",
+      "name_en": "",
+      "py": "kechuangxinpian",
+      "abbr": "kcxp"
+    },
+    "sh000687": {
+      "code": "000687",
+      "market": "sh",
+      "type": "指",
+      "name": "科创高装",
+      "name_en": "",
+      "py": "kechuanggaozhuang",
+      "abbr": "kcgz"
+    },
+    "sh000688": {
+      "code": "000688",
+      "market": "sh",
+      "type": "指",
+      "name": "科创50",
+      "name_en": "",
+      "py": "kechuang50",
+      "abbr": "kc50"
+    },
+    "sh000689": {
+      "code": "000689",
+      "market": "sh",
+      "type": "指",
+      "name": "科创材料",
+      "name_en": "",
+      "py": "kechuangcailiao",
+      "abbr": "kccl"
+    },
+    "sh000690": {
+      "code": "000690",
+      "market": "sh",
+      "type": "指",
+      "name": "科创成长",
+      "name_en": "",
+      "py": "kechuangchengzhang",
+      "abbr": "kccz"
+    },
+    "sh000691": {
+      "code": "000691",
+      "market": "sh",
+      "type": "指",
+      "name": "科创ESG",
+      "name_en": "",
+      "py": "kechuangesg",
+      "abbr": "kcesg"
+    },
+    "sh000692": {
+      "code": "000692",
+      "market": "sh",
+      "type": "指",
+      "name": "科创新能",
+      "name_en": "",
+      "py": "kechuangxinneng",
+      "abbr": "kcxn"
+    },
+    "sh000693": {
+      "code": "000693",
+      "market": "sh",
+      "type": "指",
+      "name": "科创机械",
+      "name_en": "",
+      "py": "kechuangjixie",
+      "abbr": "kcjx"
+    },
+    "sh000695": {
+      "code": "000695",
+      "market": "sh",
+      "type": "指",
+      "name": "科长三角",
+      "name_en": "",
+      "py": "kezhangsanjiao",
+      "abbr": "kzsj"
+    },
+    "sh000697": {
+      "code": "000697",
+      "market": "sh",
+      "type": "指",
+      "name": "科大湾区",
+      "name_en": "",
+      "py": "kedawanqu",
+      "abbr": "kdwq"
+    },
+    "sh000698": {
+      "code": "000698",
+      "market": "sh",
+      "type": "指",
+      "name": "科创100",
+      "name_en": "",
+      "py": "kechuang100",
+      "abbr": "kc100"
+    },
+    "sh000699": {
+      "code": "000699",
+      "market": "sh",
+      "type": "指",
+      "name": "科创200",
+      "name_en": "",
+      "py": "kechuang200",
+      "abbr": "kc200"
+    },
+    "sh000802": {
+      "code": "000802",
+      "market": "sh",
+      "type": "指",
+      "name": "500沪市",
+      "name_en": "",
+      "py": "500hushi",
+      "abbr": "500hs"
+    },
+    "sh000814": {
+      "code": "000814",
+      "market": "sh",
+      "type": "指",
+      "name": "细分医药",
+      "name_en": "",
+      "py": "xifenyiyao",
+      "abbr": "xfyy"
+    },
+    "sh000819": {
+      "code": "000819",
+      "market": "sh",
+      "type": "指",
+      "name": "有色金属",
+      "name_en": "",
+      "py": "yousejinshu",
+      "abbr": "ysjs"
+    },
+    "sh000827": {
+      "code": "000827",
+      "market": "sh",
+      "type": "指",
+      "name": "中证环保",
+      "name_en": "",
+      "py": "zhongzhenghuanbao",
+      "abbr": "zzhb"
+    },
+    "sh000852": {
+      "code": "000852",
+      "market": "sh",
+      "type": "指",
+      "name": "中证1000",
+      "name_en": "",
+      "py": "zhongzheng1000",
+      "abbr": "zz1000"
+    },
+    "sh000855": {
+      "code": "000855",
+      "market": "sh",
+      "type": "指",
+      "name": "央视500",
+      "name_en": "",
+      "py": "yangshi500",
+      "abbr": "ys500"
+    },
+    "sh000860": {
+      "code": "000860",
+      "market": "sh",
+      "type": "指",
+      "name": "结构调整",
+      "name_en": "",
+      "py": "jiegoutiaozheng",
+      "abbr": "jgtz"
+    },
+    "sh000888": {
+      "code": "000888",
+      "market": "sh",
+      "type": "指",
+      "name": "上证收益",
+      "name_en": "",
+      "py": "shangzhengshouyi",
+      "abbr": "szsy"
+    },
+    "sh000891": {
+      "code": "000891",
+      "market": "sh",
+      "type": "指",
+      "name": "新兴综指",
+      "name_en": "",
+      "py": "xinxingzongzhi",
+      "abbr": "xxzz"
+    },
+    "sh000901": {
+      "code": "000901",
+      "market": "sh",
+      "type": "指",
+      "name": "小康指数",
+      "name_en": "",
+      "py": "xiaokangzhishu",
+      "abbr": "xkzs"
+    },
+    "sh000903": {
+      "code": "000903",
+      "market": "sh",
+      "type": "指",
+      "name": "中证A100",
+      "name_en": "",
+      "py": "zhongzhenga100",
+      "abbr": "zza100"
+    },
+    "sh000905": {
+      "code": "000905",
+      "market": "sh",
+      "type": "指",
+      "name": "中证500",
+      "name_en": "",
+      "py": "zhongzheng500",
+      "abbr": "zz500"
+    },
+    "sh000906": {
+      "code": "000906",
+      "market": "sh",
+      "type": "指",
+      "name": "中证800",
+      "name_en": "",
+      "py": "zhongzheng800",
+      "abbr": "zz800"
+    },
+    "sh000913": {
+      "code": "000913",
+      "market": "sh",
+      "type": "指",
+      "name": "300医药",
+      "name_en": "",
+      "py": "300yiyao",
+      "abbr": "300yy"
+    },
+    "sh000914": {
+      "code": "000914",
+      "market": "sh",
+      "type": "指",
+      "name": "300金融",
+      "name_en": "",
+      "py": "300jinrong",
+      "abbr": "300jr"
+    },
+    "sh000928": {
+      "code": "000928",
+      "market": "sh",
+      "type": "指",
+      "name": "800能源",
+      "name_en": "",
+      "py": "800nengyuan",
+      "abbr": "800ny"
+    },
+    "sh000932": {
+      "code": "000932",
+      "market": "sh",
+      "type": "指",
+      "name": "800消费",
+      "name_en": "",
+      "py": "800xiaofei",
+      "abbr": "800xf"
+    },
+    "sh000933": {
+      "code": "000933",
+      "market": "sh",
+      "type": "指",
+      "name": "800医卫",
+      "name_en": "",
+      "py": "800yiwei",
+      "abbr": "800yw"
+    },
+    "sh000934": {
+      "code": "000934",
+      "market": "sh",
+      "type": "指",
+      "name": "800金地",
+      "name_en": "",
+      "py": "800jindi",
+      "abbr": "800jd"
+    },
+    "sh000935": {
+      "code": "000935",
+      "market": "sh",
+      "type": "指",
+      "name": "800信息",
+      "name_en": "",
+      "py": "800xinxi",
+      "abbr": "800xx"
+    },
+    "sh000982": {
+      "code": "000982",
+      "market": "sh",
+      "type": "指",
+      "name": "500等权",
+      "name_en": "",
+      "py": "500dengquan",
+      "abbr": "500dq"
+    },
+    "sh000986": {
+      "code": "000986",
+      "market": "sh",
+      "type": "指",
+      "name": "全指能源",
+      "name_en": "",
+      "py": "quanzhinengyuan",
+      "abbr": "qzny"
+    },
+    "sh000987": {
+      "code": "000987",
+      "market": "sh",
+      "type": "指",
+      "name": "全指材料",
+      "name_en": "",
+      "py": "quanzhicailiao",
+      "abbr": "qzcl"
+    },
+    "sh000989": {
+      "code": "000989",
+      "market": "sh",
+      "type": "指",
+      "name": "全指可选",
+      "name_en": "",
+      "py": "quanzhikexuan",
+      "abbr": "qzkx"
+    },
+    "sh000991": {
+      "code": "000991",
+      "market": "sh",
+      "type": "指",
+      "name": "全指医药",
+      "name_en": "",
+      "py": "quanzhiyiyao",
+      "abbr": "qzyy"
+    },
+    "sh000992": {
+      "code": "000992",
+      "market": "sh",
+      "type": "指",
+      "name": "金融地产",
+      "name_en": "",
+      "py": "jinrongdichan",
+      "abbr": "jrdc"
+    },
+    "sh000993": {
+      "code": "000993",
+      "market": "sh",
+      "type": "指",
+      "name": "全指信息",
+      "name_en": "",
+      "py": "quanzhixinxi",
+      "abbr": "qzxx"
+    },
+    "sz399001": {
+      "code": "399001",
+      "market": "sz",
+      "type": "指",
+      "name": "深证成指",
+      "name_en": "",
+      "py": "shenzhengchengzhi",
+      "abbr": "szcz"
+    },
+    "sz399002": {
+      "code": "399002",
+      "market": "sz",
+      "type": "指",
+      "name": "深成指R",
+      "name_en": "",
+      "py": "shenchengzhir",
+      "abbr": "sczr"
+    },
+    "sz399003": {
+      "code": "399003",
+      "market": "sz",
+      "type": "指",
+      "name": "成份B指",
+      "name_en": "",
+      "py": "chengfenbzhi",
+      "abbr": "cfbz"
+    },
+    "sz399004": {
+      "code": "399004",
+      "market": "sz",
+      "type": "指",
+      "name": "深证100R",
+      "name_en": "",
+      "py": "shenzheng100r",
+      "abbr": "sz100r"
+    },
+    "sz399005": {
+      "code": "399005",
+      "market": "sz",
+      "type": "指",
+      "name": "中小100",
+      "name_en": "",
+      "py": "zhongxiao100",
+      "abbr": "zx100"
+    },
+    "sz399006": {
+      "code": "399006",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板指",
+      "name_en": "",
+      "py": "chuangyebanzhi",
+      "abbr": "cybz"
+    },
+    "sz399007": {
+      "code": "399007",
+      "market": "sz",
+      "type": "指",
+      "name": "深证300",
+      "name_en": "",
+      "py": "shenzheng300",
+      "abbr": "sz300"
+    },
+    "sz399008": {
+      "code": "399008",
+      "market": "sz",
+      "type": "指",
+      "name": "中小300",
+      "name_en": "",
+      "py": "zhongxiao300",
+      "abbr": "zx300"
+    },
+    "sz399009": {
+      "code": "399009",
+      "market": "sz",
+      "type": "指",
+      "name": "深证200",
+      "name_en": "",
+      "py": "shenzheng200",
+      "abbr": "sz200"
+    },
+    "sz399010": {
+      "code": "399010",
+      "market": "sz",
+      "type": "指",
+      "name": "深证700",
+      "name_en": "",
+      "py": "shenzheng700",
+      "abbr": "sz700"
+    },
+    "sz399011": {
+      "code": "399011",
+      "market": "sz",
+      "type": "指",
+      "name": "深证1000",
+      "name_en": "",
+      "py": "shenzheng1000",
+      "abbr": "sz1000"
+    },
+    "sz399012": {
+      "code": "399012",
+      "market": "sz",
+      "type": "指",
+      "name": "创业300",
+      "name_en": "",
+      "py": "chuangye300",
+      "abbr": "cy300"
+    },
+    "sz399013": {
+      "code": "399013",
+      "market": "sz",
+      "type": "指",
+      "name": "深市精选",
+      "name_en": "",
+      "py": "shenshijingxuan",
+      "abbr": "ssjx"
+    },
+    "sz399015": {
+      "code": "399015",
+      "market": "sz",
+      "type": "指",
+      "name": "中小创新",
+      "name_en": "",
+      "py": "zhongxiaochuangxin",
+      "abbr": "zxcx"
+    },
+    "sz399016": {
+      "code": "399016",
+      "market": "sz",
+      "type": "指",
+      "name": "深证创新",
+      "name_en": "",
+      "py": "shenzhengchuangxin",
+      "abbr": "szcx"
+    },
+    "sz399017": {
+      "code": "399017",
+      "market": "sz",
+      "type": "指",
+      "name": "SME创新",
+      "name_en": "",
+      "py": "smechuangxin",
+      "abbr": "smecx"
+    },
+    "sz399018": {
+      "code": "399018",
+      "market": "sz",
+      "type": "指",
+      "name": "创业创新",
+      "name_en": "",
+      "py": "chuangyechuangxin",
+      "abbr": "cycx"
+    },
+    "sz399019": {
+      "code": "399019",
+      "market": "sz",
+      "type": "指",
+      "name": "创业200",
+      "name_en": "",
+      "py": "chuangye200",
+      "abbr": "cy200"
+    },
+    "sz399020": {
+      "code": "399020",
+      "market": "sz",
+      "type": "指",
+      "name": "创业500",
+      "name_en": "",
+      "py": "chuangye500",
+      "abbr": "cy500"
+    },
+    "sz399030": {
+      "code": "399030",
+      "market": "sz",
+      "type": "指",
+      "name": "碳科技30",
+      "name_en": "",
+      "py": "tankeji30",
+      "abbr": "tkj30"
+    },
+    "sz399050": {
+      "code": "399050",
+      "market": "sz",
+      "type": "指",
+      "name": "创新引擎",
+      "name_en": "",
+      "py": "chuangxinyinqing",
+      "abbr": "cxyq"
+    },
+    "sz399060": {
+      "code": "399060",
+      "market": "sz",
+      "type": "指",
+      "name": "碳科技60",
+      "name_en": "",
+      "py": "tankeji60",
+      "abbr": "tkj60"
+    },
+    "sz399088": {
+      "code": "399088",
+      "market": "sz",
+      "type": "指",
+      "name": "深创100",
+      "name_en": "",
+      "py": "shenchuang100",
+      "abbr": "sc100"
+    },
+    "sz399100": {
+      "code": "399100",
+      "market": "sz",
+      "type": "指",
+      "name": "新指数",
+      "name_en": "",
+      "py": "xinzhishu",
+      "abbr": "xzs"
+    },
+    "sz399101": {
+      "code": "399101",
+      "market": "sz",
+      "type": "指",
+      "name": "中小综指",
+      "name_en": "",
+      "py": "zhongxiaozongzhi",
+      "abbr": "zxzz"
+    },
+    "sz399102": {
+      "code": "399102",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板综",
+      "name_en": "",
+      "py": "chuangyebanzong",
+      "abbr": "cybz"
+    },
+    "sz399103": {
+      "code": "399103",
+      "market": "sz",
+      "type": "指",
+      "name": "乐富指数",
+      "name_en": "",
+      "py": "lefuzhishu",
+      "abbr": "lfzs"
+    },
+    "sz399106": {
+      "code": "399106",
+      "market": "sz",
+      "type": "指",
+      "name": "深证综指",
+      "name_en": "",
+      "py": "shenzhengzongzhi",
+      "abbr": "szzz"
+    },
+    "sz399107": {
+      "code": "399107",
+      "market": "sz",
+      "type": "指",
+      "name": "深证A指",
+      "name_en": "",
+      "py": "shenzhengazhi",
+      "abbr": "szaz"
+    },
+    "sz399108": {
+      "code": "399108",
+      "market": "sz",
+      "type": "指",
+      "name": "深证B指",
+      "name_en": "",
+      "py": "shenzhengbzhi",
+      "abbr": "szbz"
+    },
+    "sz399231": {
+      "code": "399231",
+      "market": "sz",
+      "type": "指",
+      "name": "农林指数",
+      "name_en": "",
+      "py": "nonglinzhishu",
+      "abbr": "nlzs"
+    },
+    "sz399232": {
+      "code": "399232",
+      "market": "sz",
+      "type": "指",
+      "name": "采矿指数",
+      "name_en": "",
+      "py": "caikuangzhishu",
+      "abbr": "ckzs"
+    },
+    "sz399233": {
+      "code": "399233",
+      "market": "sz",
+      "type": "指",
+      "name": "制造指数",
+      "name_en": "",
+      "py": "zhizaozhishu",
+      "abbr": "zzzs"
+    },
+    "sz399234": {
+      "code": "399234",
+      "market": "sz",
+      "type": "指",
+      "name": "水电指数",
+      "name_en": "",
+      "py": "shuidianzhishu",
+      "abbr": "sdzs"
+    },
+    "sz399235": {
+      "code": "399235",
+      "market": "sz",
+      "type": "指",
+      "name": "建筑指数",
+      "name_en": "",
+      "py": "jianzhuzhishu",
+      "abbr": "jzzs"
+    },
+    "sz399236": {
+      "code": "399236",
+      "market": "sz",
+      "type": "指",
+      "name": "批零指数",
+      "name_en": "",
+      "py": "pilingzhishu",
+      "abbr": "plzs"
+    },
+    "sz399237": {
+      "code": "399237",
+      "market": "sz",
+      "type": "指",
+      "name": "运输指数",
+      "name_en": "",
+      "py": "yunshuzhishu",
+      "abbr": "yszs"
+    },
+    "sz399239": {
+      "code": "399239",
+      "market": "sz",
+      "type": "指",
+      "name": "IT指数",
+      "name_en": "",
+      "py": "itzhishu",
+      "abbr": "itzs"
+    },
+    "sz399240": {
+      "code": "399240",
+      "market": "sz",
+      "type": "指",
+      "name": "金融指数",
+      "name_en": "",
+      "py": "jinrongzhishu",
+      "abbr": "jrzs"
+    },
+    "sz399241": {
+      "code": "399241",
+      "market": "sz",
+      "type": "指",
+      "name": "地产指数",
+      "name_en": "",
+      "py": "dichanzhishu",
+      "abbr": "dczs"
+    },
+    "sz399242": {
+      "code": "399242",
+      "market": "sz",
+      "type": "指",
+      "name": "商务指数",
+      "name_en": "",
+      "py": "shangwuzhishu",
+      "abbr": "swzs"
+    },
+    "sz399243": {
+      "code": "399243",
+      "market": "sz",
+      "type": "指",
+      "name": "科研指数",
+      "name_en": "",
+      "py": "keyanzhishu",
+      "abbr": "kyzs"
+    },
+    "sz399244": {
+      "code": "399244",
+      "market": "sz",
+      "type": "指",
+      "name": "公共指数",
+      "name_en": "",
+      "py": "gonggongzhishu",
+      "abbr": "ggzs"
+    },
+    "sz399248": {
+      "code": "399248",
+      "market": "sz",
+      "type": "指",
+      "name": "文化指数",
+      "name_en": "",
+      "py": "wenhuazhishu",
+      "abbr": "whzs"
+    },
+    "sz399258": {
+      "code": "399258",
+      "market": "sz",
+      "type": "指",
+      "name": "绿色低碳",
+      "name_en": "",
+      "py": "lvseditan",
+      "abbr": "lsdt"
+    },
+    "sz399259": {
+      "code": "399259",
+      "market": "sz",
+      "type": "指",
+      "name": "创业低碳",
+      "name_en": "",
+      "py": "chuangyeditan",
+      "abbr": "cydt"
+    },
+    "sz399260": {
+      "code": "399260",
+      "market": "sz",
+      "type": "指",
+      "name": "先进制造",
+      "name_en": "",
+      "py": "xianjinzhizao",
+      "abbr": "xjzz"
+    },
+    "sz399261": {
+      "code": "399261",
+      "market": "sz",
+      "type": "指",
+      "name": "创业制造",
+      "name_en": "",
+      "py": "chuangyezhizao",
+      "abbr": "cyzz"
+    },
+    "sz399262": {
+      "code": "399262",
+      "market": "sz",
+      "type": "指",
+      "name": "数字经济",
+      "name_en": "",
+      "py": "shuzijingji",
+      "abbr": "szjj"
+    },
+    "sz399263": {
+      "code": "399263",
+      "market": "sz",
+      "type": "指",
+      "name": "创业数字",
+      "name_en": "",
+      "py": "chuangyeshuzi",
+      "abbr": "cysz"
+    },
+    "sz399264": {
+      "code": "399264",
+      "market": "sz",
+      "type": "指",
+      "name": "创业软件",
+      "name_en": "",
+      "py": "chuangyeruanjian",
+      "abbr": "cyrj"
+    },
+    "sz399265": {
+      "code": "399265",
+      "market": "sz",
+      "type": "指",
+      "name": "创新药械",
+      "name_en": "",
+      "py": "chuangxinyaoxie",
+      "abbr": "cxyx"
+    },
+    "sz399266": {
+      "code": "399266",
+      "market": "sz",
+      "type": "指",
+      "name": "创新能源",
+      "name_en": "",
+      "py": "chuangxinnengyuan",
+      "abbr": "cxny"
+    },
+    "sz399267": {
+      "code": "399267",
+      "market": "sz",
+      "type": "指",
+      "name": "专精特新",
+      "name_en": "",
+      "py": "zhuanjingtexin",
+      "abbr": "zjtx"
+    },
+    "sz399268": {
+      "code": "399268",
+      "market": "sz",
+      "type": "指",
+      "name": "深小巨人",
+      "name_en": "",
+      "py": "shenxiaojuren",
+      "abbr": "sxjr"
+    },
+    "sz399269": {
+      "code": "399269",
+      "market": "sz",
+      "type": "指",
+      "name": "创质量",
+      "name_en": "",
+      "py": "chuangzhiliang",
+      "abbr": "czl"
+    },
+    "sz399274": {
+      "code": "399274",
+      "market": "sz",
+      "type": "指",
+      "name": "深新基建",
+      "name_en": "",
+      "py": "shenxinjijian",
+      "abbr": "sxjj"
+    },
+    "sz399275": {
+      "code": "399275",
+      "market": "sz",
+      "type": "指",
+      "name": "创医药",
+      "name_en": "",
+      "py": "chuangyiyao",
+      "abbr": "cyy"
+    },
+    "sz399276": {
+      "code": "399276",
+      "market": "sz",
+      "type": "指",
+      "name": "创科技",
+      "name_en": "",
+      "py": "chuangkeji",
+      "abbr": "ckj"
+    },
+    "sz399277": {
+      "code": "399277",
+      "market": "sz",
+      "type": "指",
+      "name": "公共健康",
+      "name_en": "",
+      "py": "gonggongjiankang",
+      "abbr": "ggjk"
+    },
+    "sz399278": {
+      "code": "399278",
+      "market": "sz",
+      "type": "指",
+      "name": "长江100",
+      "name_en": "",
+      "py": "changjiang100",
+      "abbr": "cj100"
+    },
+    "sz399279": {
+      "code": "399279",
+      "market": "sz",
+      "type": "指",
+      "name": "云科技50",
+      "name_en": "",
+      "py": "yunkeji50",
+      "abbr": "ykj50"
+    },
+    "sz399280": {
+      "code": "399280",
+      "market": "sz",
+      "type": "指",
+      "name": "生物50",
+      "name_en": "",
+      "py": "shengwu50",
+      "abbr": "sw50"
+    },
+    "sz399281": {
+      "code": "399281",
+      "market": "sz",
+      "type": "指",
+      "name": "电子50",
+      "name_en": "",
+      "py": "dianzi50",
+      "abbr": "dz50"
+    },
+    "sz399282": {
+      "code": "399282",
+      "market": "sz",
+      "type": "指",
+      "name": "大数据50",
+      "name_en": "",
+      "py": "dashuju50",
+      "abbr": "dsj50"
+    },
+    "sz399283": {
+      "code": "399283",
+      "market": "sz",
+      "type": "指",
+      "name": "机器人50",
+      "name_en": "",
+      "py": "jiqiren50",
+      "abbr": "jqr50"
+    },
+    "sz399284": {
+      "code": "399284",
+      "market": "sz",
+      "type": "指",
+      "name": "AI 50",
+      "name_en": "",
+      "py": "ai50",
+      "abbr": "ai50"
+    },
+    "sz399285": {
+      "code": "399285",
+      "market": "sz",
+      "type": "指",
+      "name": "物联网50",
+      "name_en": "",
+      "py": "wulianwang50",
+      "abbr": "wlw50"
+    },
+    "sz399286": {
+      "code": "399286",
+      "market": "sz",
+      "type": "指",
+      "name": "区块链50",
+      "name_en": "",
+      "py": "qukuailian50",
+      "abbr": "qkl50"
+    },
+    "sz399289": {
+      "code": "399289",
+      "market": "sz",
+      "type": "指",
+      "name": "碳中和债",
+      "name_en": "",
+      "py": "tanzhonghezhai",
+      "abbr": "tzhz"
+    },
+    "sz399290": {
+      "code": "399290",
+      "market": "sz",
+      "type": "指",
+      "name": "深转交债",
+      "name_en": "",
+      "py": "shenzhuanjiaozhai",
+      "abbr": "szjz"
+    },
+    "sz399291": {
+      "code": "399291",
+      "market": "sz",
+      "type": "指",
+      "name": "创精选88",
+      "name_en": "",
+      "py": "chuangjingxuan88",
+      "abbr": "cjx88"
+    },
+    "sz399292": {
+      "code": "399292",
+      "market": "sz",
+      "type": "指",
+      "name": "民企发展",
+      "name_en": "",
+      "py": "minqifazhan",
+      "abbr": "mqfz"
+    },
+    "sz399293": {
+      "code": "399293",
+      "market": "sz",
+      "type": "指",
+      "name": "创业大盘",
+      "name_en": "",
+      "py": "chuangyedapan",
+      "abbr": "cydp"
+    },
+    "sz399294": {
+      "code": "399294",
+      "market": "sz",
+      "type": "指",
+      "name": "中小创Q",
+      "name_en": "",
+      "py": "zhongxiaochuangq",
+      "abbr": "zxcq"
+    },
+    "sz399295": {
+      "code": "399295",
+      "market": "sz",
+      "type": "指",
+      "name": "创价值",
+      "name_en": "",
+      "py": "chuangjiazhi",
+      "abbr": "cjz"
+    },
+    "sz399296": {
+      "code": "399296",
+      "market": "sz",
+      "type": "指",
+      "name": "创成长",
+      "name_en": "",
+      "py": "chuangchengzhang",
+      "abbr": "ccz"
+    },
+    "sz399297": {
+      "code": "399297",
+      "market": "sz",
+      "type": "指",
+      "name": "新浪100",
+      "name_en": "",
+      "py": "xinlang100",
+      "abbr": "xl100"
+    },
+    "sz399298": {
+      "code": "399298",
+      "market": "sz",
+      "type": "指",
+      "name": "深信中高",
+      "name_en": "",
+      "py": "shenxinzhonggao",
+      "abbr": "sxzg"
+    },
+    "sz399299": {
+      "code": "399299",
+      "market": "sz",
+      "type": "指",
+      "name": "深信中低",
+      "name_en": "",
+      "py": "shenxinzhongdi",
+      "abbr": "sxzd"
+    },
+    "sz399301": {
+      "code": "399301",
+      "market": "sz",
+      "type": "指",
+      "name": "深信用债",
+      "name_en": "",
+      "py": "shenxinyongzhai",
+      "abbr": "sxyz"
+    },
+    "sz399302": {
+      "code": "399302",
+      "market": "sz",
+      "type": "指",
+      "name": "深公司债",
+      "name_en": "",
+      "py": "shengongsizhai",
+      "abbr": "sgsz"
+    },
+    "sz399303": {
+      "code": "399303",
+      "market": "sz",
+      "type": "指",
+      "name": "国证2000",
+      "name_en": "",
+      "py": "guozheng2000",
+      "abbr": "gz2000"
+    },
+    "sz399306": {
+      "code": "399306",
+      "market": "sz",
+      "type": "指",
+      "name": "深证ETF",
+      "name_en": "",
+      "py": "shenzhengetf",
+      "abbr": "szetf"
+    },
+    "sz399307": {
+      "code": "399307",
+      "market": "sz",
+      "type": "指",
+      "name": "深证转债",
+      "name_en": "",
+      "py": "shenzhengzhuanzhai",
+      "abbr": "szzz"
+    },
+    "sz399310": {
+      "code": "399310",
+      "market": "sz",
+      "type": "指",
+      "name": "国证A50",
+      "name_en": "",
+      "py": "guozhenga50",
+      "abbr": "gza50"
+    },
+    "sz399311": {
+      "code": "399311",
+      "market": "sz",
+      "type": "指",
+      "name": "国证1000",
+      "name_en": "",
+      "py": "guozheng1000",
+      "abbr": "gz1000"
+    },
+    "sz399312": {
+      "code": "399312",
+      "market": "sz",
+      "type": "指",
+      "name": "国证300",
+      "name_en": "",
+      "py": "guozheng300",
+      "abbr": "gz300"
+    },
+    "sz399313": {
+      "code": "399313",
+      "market": "sz",
+      "type": "指",
+      "name": "巨潮100",
+      "name_en": "",
+      "py": "juchao100",
+      "abbr": "jc100"
+    },
+    "sz399314": {
+      "code": "399314",
+      "market": "sz",
+      "type": "指",
+      "name": "巨潮大盘",
+      "name_en": "",
+      "py": "juchaodapan",
+      "abbr": "jcdp"
+    },
+    "sz399315": {
+      "code": "399315",
+      "market": "sz",
+      "type": "指",
+      "name": "巨潮中盘",
+      "name_en": "",
+      "py": "juchaozhongpan",
+      "abbr": "jczp"
+    },
+    "sz399316": {
+      "code": "399316",
+      "market": "sz",
+      "type": "指",
+      "name": "巨潮小盘",
+      "name_en": "",
+      "py": "juchaoxiaopan",
+      "abbr": "jcxp"
+    },
+    "sz399317": {
+      "code": "399317",
+      "market": "sz",
+      "type": "指",
+      "name": "国证A指",
+      "name_en": "",
+      "py": "guozhengazhi",
+      "abbr": "gzaz"
+    },
+    "sz399318": {
+      "code": "399318",
+      "market": "sz",
+      "type": "指",
+      "name": "国证B指",
+      "name_en": "",
+      "py": "guozhengbzhi",
+      "abbr": "gzbz"
+    },
+    "sz399319": {
+      "code": "399319",
+      "market": "sz",
+      "type": "指",
+      "name": "资源优势",
+      "name_en": "",
+      "py": "ziyuanyoushi",
+      "abbr": "zyys"
+    },
+    "sz399320": {
+      "code": "399320",
+      "market": "sz",
+      "type": "指",
+      "name": "国证服务",
+      "name_en": "",
+      "py": "guozhengfuwu",
+      "abbr": "gzfw"
+    },
+    "sz399321": {
+      "code": "399321",
+      "market": "sz",
+      "type": "指",
+      "name": "国证红利",
+      "name_en": "",
+      "py": "guozhenghongli",
+      "abbr": "gzhl"
+    },
+    "sz399322": {
+      "code": "399322",
+      "market": "sz",
+      "type": "指",
+      "name": "国证治理",
+      "name_en": "",
+      "py": "guozhengzhili",
+      "abbr": "gzzl"
+    },
+    "sz399324": {
+      "code": "399324",
+      "market": "sz",
+      "type": "指",
+      "name": "深证红利",
+      "name_en": "",
+      "py": "shenzhenghongli",
+      "abbr": "szhl"
+    },
+    "sz399326": {
+      "code": "399326",
+      "market": "sz",
+      "type": "指",
+      "name": "成长40",
+      "name_en": "",
+      "py": "chengzhang40",
+      "abbr": "cz40"
+    },
+    "sz399328": {
+      "code": "399328",
+      "market": "sz",
+      "type": "指",
+      "name": "深证治理",
+      "name_en": "",
+      "py": "shenzhengzhili",
+      "abbr": "szzl"
+    },
+    "sz399330": {
+      "code": "399330",
+      "market": "sz",
+      "type": "指",
+      "name": "深证100",
+      "name_en": "",
+      "py": "shenzheng100",
+      "abbr": "sz100"
+    },
+    "sz399333": {
+      "code": "399333",
+      "market": "sz",
+      "type": "指",
+      "name": "中小100R",
+      "name_en": "",
+      "py": "zhongxiao100r",
+      "abbr": "zx100r"
+    },
+    "sz399335": {
+      "code": "399335",
+      "market": "sz",
+      "type": "指",
+      "name": "深证央企",
+      "name_en": "",
+      "py": "shenzhengyangqi",
+      "abbr": "szyq"
+    },
+    "sz399337": {
+      "code": "399337",
+      "market": "sz",
+      "type": "指",
+      "name": "深证民营",
+      "name_en": "",
+      "py": "shenzhengminying",
+      "abbr": "szmy"
+    },
+    "sz399339": {
+      "code": "399339",
+      "market": "sz",
+      "type": "指",
+      "name": "深证科技",
+      "name_en": "",
+      "py": "shenzhengkeji",
+      "abbr": "szkj"
+    },
+    "sz399341": {
+      "code": "399341",
+      "market": "sz",
+      "type": "指",
+      "name": "深证责任",
+      "name_en": "",
+      "py": "shenzhengzeren",
+      "abbr": "szzr"
+    },
+    "sz399344": {
+      "code": "399344",
+      "market": "sz",
+      "type": "指",
+      "name": "深证300R",
+      "name_en": "",
+      "py": "shenzheng300r",
+      "abbr": "sz300r"
+    },
+    "sz399346": {
+      "code": "399346",
+      "market": "sz",
+      "type": "指",
+      "name": "深证成长",
+      "name_en": "",
+      "py": "shenzhengchengzhang",
+      "abbr": "szcz"
+    },
+    "sz399348": {
+      "code": "399348",
+      "market": "sz",
+      "type": "指",
+      "name": "深证价值",
+      "name_en": "",
+      "py": "shenzhengjiazhi",
+      "abbr": "szjz"
+    },
+    "sz399350": {
+      "code": "399350",
+      "market": "sz",
+      "type": "指",
+      "name": "皖江30",
+      "name_en": "",
+      "py": "wanjiang30",
+      "abbr": "wj30"
+    },
+    "sz399351": {
+      "code": "399351",
+      "market": "sz",
+      "type": "指",
+      "name": "创新示范",
+      "name_en": "",
+      "py": "chuangxinshifan",
+      "abbr": "cxsf"
+    },
+    "sz399352": {
+      "code": "399352",
+      "market": "sz",
+      "type": "指",
+      "name": "深企综指",
+      "name_en": "",
+      "py": "shenqizongzhi",
+      "abbr": "sqzz"
+    },
+    "sz399353": {
+      "code": "399353",
+      "market": "sz",
+      "type": "指",
+      "name": "国证物流",
+      "name_en": "",
+      "py": "guozhengwuliu",
+      "abbr": "gzwl"
+    },
+    "sz399354": {
+      "code": "399354",
+      "market": "sz",
+      "type": "指",
+      "name": "分析师指",
+      "name_en": "",
+      "py": "fenxishizhi",
+      "abbr": "fxsz"
+    },
+    "sz399355": {
+      "code": "399355",
+      "market": "sz",
+      "type": "指",
+      "name": "长三角",
+      "name_en": "",
+      "py": "zhangsanjiao",
+      "abbr": "zsj"
+    },
+    "sz399356": {
+      "code": "399356",
+      "market": "sz",
+      "type": "指",
+      "name": "珠三角",
+      "name_en": "",
+      "py": "zhusanjiao",
+      "abbr": "zsj"
+    },
+    "sz399357": {
+      "code": "399357",
+      "market": "sz",
+      "type": "指",
+      "name": "环渤海",
+      "name_en": "",
+      "py": "huanbohai",
+      "abbr": "hbh"
+    },
+    "sz399358": {
+      "code": "399358",
+      "market": "sz",
+      "type": "指",
+      "name": "国证环保",
+      "name_en": "",
+      "py": "guozhenghuanbao",
+      "abbr": "gzhb"
+    },
+    "sz399359": {
+      "code": "399359",
+      "market": "sz",
+      "type": "指",
+      "name": "国证基建",
+      "name_en": "",
+      "py": "guozhengjijian",
+      "abbr": "gzjj"
+    },
+    "sz399360": {
+      "code": "399360",
+      "market": "sz",
+      "type": "指",
+      "name": "新硬件",
+      "name_en": "",
+      "py": "xinyingjian",
+      "abbr": "xyj"
+    },
+    "sz399361": {
+      "code": "399361",
+      "market": "sz",
+      "type": "指",
+      "name": "在线消费",
+      "name_en": "",
+      "py": "zaixianxiaofei",
+      "abbr": "zxxf"
+    },
+    "sz399362": {
+      "code": "399362",
+      "market": "sz",
+      "type": "指",
+      "name": "民企100",
+      "name_en": "",
+      "py": "minqi100",
+      "abbr": "mq100"
+    },
+    "sz399363": {
+      "code": "399363",
+      "market": "sz",
+      "type": "指",
+      "name": "国证算力",
+      "name_en": "",
+      "py": "guozhengsuanli",
+      "abbr": "gzsl"
+    },
+    "sz399364": {
+      "code": "399364",
+      "market": "sz",
+      "type": "指",
+      "name": "消费100",
+      "name_en": "",
+      "py": "xiaofei100",
+      "abbr": "xf100"
+    },
+    "sz399365": {
+      "code": "399365",
+      "market": "sz",
+      "type": "指",
+      "name": "国证粮食",
+      "name_en": "",
+      "py": "guozhengliangshi",
+      "abbr": "gzls"
+    },
+    "sz399366": {
+      "code": "399366",
+      "market": "sz",
+      "type": "指",
+      "name": "能源金属",
+      "name_en": "",
+      "py": "nengyuanjinshu",
+      "abbr": "nyjs"
+    },
+    "sz399367": {
+      "code": "399367",
+      "market": "sz",
+      "type": "指",
+      "name": "1000地产",
+      "name_en": "",
+      "py": "1000dichan",
+      "abbr": "1000dc"
+    },
+    "sz399368": {
+      "code": "399368",
+      "market": "sz",
+      "type": "指",
+      "name": "国证军工",
+      "name_en": "",
+      "py": "guozhengjungong",
+      "abbr": "gzjg"
+    },
+    "sz399369": {
+      "code": "399369",
+      "market": "sz",
+      "type": "指",
+      "name": "国证责任",
+      "name_en": "",
+      "py": "guozhengzeren",
+      "abbr": "gzzr"
+    },
+    "sz399370": {
+      "code": "399370",
+      "market": "sz",
+      "type": "指",
+      "name": "国证成长",
+      "name_en": "",
+      "py": "guozhengchengzhang",
+      "abbr": "gzcz"
+    },
+    "sz399371": {
+      "code": "399371",
+      "market": "sz",
+      "type": "指",
+      "name": "国证价值",
+      "name_en": "",
+      "py": "guozhengjiazhi",
+      "abbr": "gzjz"
+    },
+    "sz399372": {
+      "code": "399372",
+      "market": "sz",
+      "type": "指",
+      "name": "大盘成长",
+      "name_en": "",
+      "py": "dapanchengzhang",
+      "abbr": "dpcz"
+    },
+    "sz399373": {
+      "code": "399373",
+      "market": "sz",
+      "type": "指",
+      "name": "大盘价值",
+      "name_en": "",
+      "py": "dapanjiazhi",
+      "abbr": "dpjz"
+    },
+    "sz399374": {
+      "code": "399374",
+      "market": "sz",
+      "type": "指",
+      "name": "中盘成长",
+      "name_en": "",
+      "py": "zhongpanchengzhang",
+      "abbr": "zpcz"
+    },
+    "sz399375": {
+      "code": "399375",
+      "market": "sz",
+      "type": "指",
+      "name": "中盘价值",
+      "name_en": "",
+      "py": "zhongpanjiazhi",
+      "abbr": "zpjz"
+    },
+    "sz399376": {
+      "code": "399376",
+      "market": "sz",
+      "type": "指",
+      "name": "小盘成长",
+      "name_en": "",
+      "py": "xiaopanchengzhang",
+      "abbr": "xpcz"
+    },
+    "sz399377": {
+      "code": "399377",
+      "market": "sz",
+      "type": "指",
+      "name": "小盘价值",
+      "name_en": "",
+      "py": "xiaopanjiazhi",
+      "abbr": "xpjz"
+    },
+    "sz399378": {
+      "code": "399378",
+      "market": "sz",
+      "type": "指",
+      "name": "ESG 300",
+      "name_en": "",
+      "py": "esg300",
+      "abbr": "esg300"
+    },
+    "sz399379": {
+      "code": "399379",
+      "market": "sz",
+      "type": "指",
+      "name": "国证基金",
+      "name_en": "",
+      "py": "guozhengjijin",
+      "abbr": "gzjj"
+    },
+    "sz399380": {
+      "code": "399380",
+      "market": "sz",
+      "type": "指",
+      "name": "国证ETF",
+      "name_en": "",
+      "py": "guozhengetf",
+      "abbr": "gzetf"
+    },
+    "sz399381": {
+      "code": "399381",
+      "market": "sz",
+      "type": "指",
+      "name": "1000能源",
+      "name_en": "",
+      "py": "1000nengyuan",
+      "abbr": "1000ny"
+    },
+    "sz399382": {
+      "code": "399382",
+      "market": "sz",
+      "type": "指",
+      "name": "1000材料",
+      "name_en": "",
+      "py": "1000cailiao",
+      "abbr": "1000cl"
+    },
+    "sz399383": {
+      "code": "399383",
+      "market": "sz",
+      "type": "指",
+      "name": "1000工业",
+      "name_en": "",
+      "py": "1000gongye",
+      "abbr": "1000gy"
+    },
+    "sz399384": {
+      "code": "399384",
+      "market": "sz",
+      "type": "指",
+      "name": "1000可选",
+      "name_en": "",
+      "py": "1000kexuan",
+      "abbr": "1000kx"
+    },
+    "sz399385": {
+      "code": "399385",
+      "market": "sz",
+      "type": "指",
+      "name": "1000消费",
+      "name_en": "",
+      "py": "1000xiaofei",
+      "abbr": "1000xf"
+    },
+    "sz399386": {
+      "code": "399386",
+      "market": "sz",
+      "type": "指",
+      "name": "1000医药",
+      "name_en": "",
+      "py": "1000yiyao",
+      "abbr": "1000yy"
+    },
+    "sz399387": {
+      "code": "399387",
+      "market": "sz",
+      "type": "指",
+      "name": "1000金融",
+      "name_en": "",
+      "py": "1000jinrong",
+      "abbr": "1000jr"
+    },
+    "sz399388": {
+      "code": "399388",
+      "market": "sz",
+      "type": "指",
+      "name": "1000信息",
+      "name_en": "",
+      "py": "1000xinxi",
+      "abbr": "1000xx"
+    },
+    "sz399389": {
+      "code": "399389",
+      "market": "sz",
+      "type": "指",
+      "name": "国证通信",
+      "name_en": "",
+      "py": "guozhengtongxin",
+      "abbr": "gztx"
+    },
+    "sz399390": {
+      "code": "399390",
+      "market": "sz",
+      "type": "指",
+      "name": "1000公用",
+      "name_en": "",
+      "py": "1000gongyong",
+      "abbr": "1000gy"
+    },
+    "sz399391": {
+      "code": "399391",
+      "market": "sz",
+      "type": "指",
+      "name": "投资时钟",
+      "name_en": "",
+      "py": "touzishizhong",
+      "abbr": "tzsz"
+    },
+    "sz399392": {
+      "code": "399392",
+      "market": "sz",
+      "type": "指",
+      "name": "国证新兴",
+      "name_en": "",
+      "py": "guozhengxinxing",
+      "abbr": "gzxx"
+    },
+    "sz399393": {
+      "code": "399393",
+      "market": "sz",
+      "type": "指",
+      "name": "国证地产",
+      "name_en": "",
+      "py": "guozhengdichan",
+      "abbr": "gzdc"
+    },
+    "sz399394": {
+      "code": "399394",
+      "market": "sz",
+      "type": "指",
+      "name": "国证医药",
+      "name_en": "",
+      "py": "guozhengyiyao",
+      "abbr": "gzyy"
+    },
+    "sz399395": {
+      "code": "399395",
+      "market": "sz",
+      "type": "指",
+      "name": "国证有色",
+      "name_en": "",
+      "py": "guozhengyouse",
+      "abbr": "gzys"
+    },
+    "sz399396": {
+      "code": "399396",
+      "market": "sz",
+      "type": "指",
+      "name": "国证食品",
+      "name_en": "",
+      "py": "guozhengshipin",
+      "abbr": "gzsp"
+    },
+    "sz399397": {
+      "code": "399397",
+      "market": "sz",
+      "type": "指",
+      "name": "国证文化",
+      "name_en": "",
+      "py": "guozhengwenhua",
+      "abbr": "gzwh"
+    },
+    "sz399398": {
+      "code": "399398",
+      "market": "sz",
+      "type": "指",
+      "name": "绩效指数",
+      "name_en": "",
+      "py": "jixiaozhishu",
+      "abbr": "jxzs"
+    },
+    "sz399399": {
+      "code": "399399",
+      "market": "sz",
+      "type": "指",
+      "name": "中经GDP",
+      "name_en": "",
+      "py": "zhongjinggdp",
+      "abbr": "zjgdp"
+    },
+    "sz399400": {
+      "code": "399400",
+      "market": "sz",
+      "type": "指",
+      "name": "大中盘",
+      "name_en": "",
+      "py": "dazhongpan",
+      "abbr": "dzp"
+    },
+    "sz399401": {
+      "code": "399401",
+      "market": "sz",
+      "type": "指",
+      "name": "中小盘",
+      "name_en": "",
+      "py": "zhongxiaopan",
+      "abbr": "zxp"
+    },
+    "sz399402": {
+      "code": "399402",
+      "market": "sz",
+      "type": "指",
+      "name": "周期100",
+      "name_en": "",
+      "py": "zhouqi100",
+      "abbr": "zq100"
+    },
+    "sz399403": {
+      "code": "399403",
+      "market": "sz",
+      "type": "指",
+      "name": "防御100",
+      "name_en": "",
+      "py": "fangyu100",
+      "abbr": "fy100"
+    },
+    "sz399405": {
+      "code": "399405",
+      "market": "sz",
+      "type": "指",
+      "name": "大盘高贝",
+      "name_en": "",
+      "py": "dapangaobei",
+      "abbr": "dpgb"
+    },
+    "sz399406": {
+      "code": "399406",
+      "market": "sz",
+      "type": "指",
+      "name": "中盘低波",
+      "name_en": "",
+      "py": "zhongpandibo",
+      "abbr": "zpdb"
+    },
+    "sz399407": {
+      "code": "399407",
+      "market": "sz",
+      "type": "指",
+      "name": "中盘高贝",
+      "name_en": "",
+      "py": "zhongpangaobei",
+      "abbr": "zpgb"
+    },
+    "sz399408": {
+      "code": "399408",
+      "market": "sz",
+      "type": "指",
+      "name": "小盘低波",
+      "name_en": "",
+      "py": "xiaopandibo",
+      "abbr": "xpdb"
+    },
+    "sz399409": {
+      "code": "399409",
+      "market": "sz",
+      "type": "指",
+      "name": "小盘高贝",
+      "name_en": "",
+      "py": "xiaopangaobei",
+      "abbr": "xpgb"
+    },
+    "sz399410": {
+      "code": "399410",
+      "market": "sz",
+      "type": "指",
+      "name": "苏州率先",
+      "name_en": "",
+      "py": "suzhoushuaixian",
+      "abbr": "szsx"
+    },
+    "sz399411": {
+      "code": "399411",
+      "market": "sz",
+      "type": "指",
+      "name": "红利100",
+      "name_en": "",
+      "py": "hongli100",
+      "abbr": "hl100"
+    },
+    "sz399412": {
+      "code": "399412",
+      "market": "sz",
+      "type": "指",
+      "name": "国证新能",
+      "name_en": "",
+      "py": "guozhengxinneng",
+      "abbr": "gzxn"
+    },
+    "sz399413": {
+      "code": "399413",
+      "market": "sz",
+      "type": "指",
+      "name": "国证转债",
+      "name_en": "",
+      "py": "guozhengzhuanzhai",
+      "abbr": "gzzz"
+    },
+    "sz399415": {
+      "code": "399415",
+      "market": "sz",
+      "type": "指",
+      "name": "I100",
+      "name_en": "",
+      "py": "i100",
+      "abbr": "i100"
+    },
+    "sz399416": {
+      "code": "399416",
+      "market": "sz",
+      "type": "指",
+      "name": "I300",
+      "name_en": "",
+      "py": "i300",
+      "abbr": "i300"
+    },
+    "sz399417": {
+      "code": "399417",
+      "market": "sz",
+      "type": "指",
+      "name": "新能源车",
+      "name_en": "",
+      "py": "xinnengyuanche",
+      "abbr": "xnyc"
+    },
+    "sz399418": {
+      "code": "399418",
+      "market": "sz",
+      "type": "指",
+      "name": "数据要素",
+      "name_en": "",
+      "py": "shujuyaosu",
+      "abbr": "sjys"
+    },
+    "sz399419": {
+      "code": "399419",
+      "market": "sz",
+      "type": "指",
+      "name": "国证高铁",
+      "name_en": "",
+      "py": "guozhenggaotie",
+      "abbr": "gzgt"
+    },
+    "sz399420": {
+      "code": "399420",
+      "market": "sz",
+      "type": "指",
+      "name": "国证保证",
+      "name_en": "",
+      "py": "guozhengbaozheng",
+      "abbr": "gzbz"
+    },
+    "sz399422": {
+      "code": "399422",
+      "market": "sz",
+      "type": "指",
+      "name": "中关村A",
+      "name_en": "",
+      "py": "zhongguancuna",
+      "abbr": "zgca"
+    },
+    "sz399423": {
+      "code": "399423",
+      "market": "sz",
+      "type": "指",
+      "name": "中关村50",
+      "name_en": "",
+      "py": "zhongguancun50",
+      "abbr": "zgc50"
+    },
+    "sz399428": {
+      "code": "399428",
+      "market": "sz",
+      "type": "指",
+      "name": "国证定增",
+      "name_en": "",
+      "py": "guozhengdingzeng",
+      "abbr": "gzdz"
+    },
+    "sz399429": {
+      "code": "399429",
+      "market": "sz",
+      "type": "指",
+      "name": "新丝路",
+      "name_en": "",
+      "py": "xinsilu",
+      "abbr": "xsl"
+    },
+    "sz399431": {
+      "code": "399431",
+      "market": "sz",
+      "type": "指",
+      "name": "国证银行",
+      "name_en": "",
+      "py": "guozhengyinhang",
+      "abbr": "gzyh"
+    },
+    "sz399432": {
+      "code": "399432",
+      "market": "sz",
+      "type": "指",
+      "name": "智能汽车",
+      "name_en": "",
+      "py": "zhinengqiche",
+      "abbr": "znqc"
+    },
+    "sz399433": {
+      "code": "399433",
+      "market": "sz",
+      "type": "指",
+      "name": "国证交运",
+      "name_en": "",
+      "py": "guozhengjiaoyun",
+      "abbr": "gzjy"
+    },
+    "sz399434": {
+      "code": "399434",
+      "market": "sz",
+      "type": "指",
+      "name": "数字传媒",
+      "name_en": "",
+      "py": "shuzichuanmei",
+      "abbr": "szcm"
+    },
+    "sz399435": {
+      "code": "399435",
+      "market": "sz",
+      "type": "指",
+      "name": "国证农牧",
+      "name_en": "",
+      "py": "guozhengnongmu",
+      "abbr": "gznm"
+    },
+    "sz399436": {
+      "code": "399436",
+      "market": "sz",
+      "type": "指",
+      "name": "绿色煤炭",
+      "name_en": "",
+      "py": "lvsemeitan",
+      "abbr": "lsmt"
+    },
+    "sz399437": {
+      "code": "399437",
+      "market": "sz",
+      "type": "指",
+      "name": "证券龙头",
+      "name_en": "",
+      "py": "zhengquanlongtou",
+      "abbr": "zqlt"
+    },
+    "sz399438": {
+      "code": "399438",
+      "market": "sz",
+      "type": "指",
+      "name": "绿色电力",
+      "name_en": "",
+      "py": "lvsedianli",
+      "abbr": "lsdl"
+    },
+    "sz399439": {
+      "code": "399439",
+      "market": "sz",
+      "type": "指",
+      "name": "国证油气",
+      "name_en": "",
+      "py": "guozhengyouqi",
+      "abbr": "gzyq"
+    },
+    "sz399440": {
+      "code": "399440",
+      "market": "sz",
+      "type": "指",
+      "name": "国证钢铁",
+      "name_en": "",
+      "py": "guozhenggangtie",
+      "abbr": "gzgt"
+    },
+    "sz399441": {
+      "code": "399441",
+      "market": "sz",
+      "type": "指",
+      "name": "生物医药",
+      "name_en": "",
+      "py": "shengwuyiyao",
+      "abbr": "swyy"
+    },
+    "sz399481": {
+      "code": "399481",
+      "market": "sz",
+      "type": "指",
+      "name": "企债指数",
+      "name_en": "",
+      "py": "qizhaizhishu",
+      "abbr": "qzzs"
+    },
+    "sz399550": {
+      "code": "399550",
+      "market": "sz",
+      "type": "指",
+      "name": "央视50",
+      "name_en": "",
+      "py": "yangshi50",
+      "abbr": "ys50"
+    },
+    "sz399551": {
+      "code": "399551",
+      "market": "sz",
+      "type": "指",
+      "name": "央视创新",
+      "name_en": "",
+      "py": "yangshichuangxin",
+      "abbr": "yscx"
+    },
+    "sz399552": {
+      "code": "399552",
+      "market": "sz",
+      "type": "指",
+      "name": "央视成长",
+      "name_en": "",
+      "py": "yangshichengzhang",
+      "abbr": "yscz"
+    },
+    "sz399553": {
+      "code": "399553",
+      "market": "sz",
+      "type": "指",
+      "name": "央视回报",
+      "name_en": "",
+      "py": "yangshihuibao",
+      "abbr": "yshb"
+    },
+    "sz399554": {
+      "code": "399554",
+      "market": "sz",
+      "type": "指",
+      "name": "央视治理",
+      "name_en": "",
+      "py": "yangshizhili",
+      "abbr": "yszl"
+    },
+    "sz399555": {
+      "code": "399555",
+      "market": "sz",
+      "type": "指",
+      "name": "央视责任",
+      "name_en": "",
+      "py": "yangshizeren",
+      "abbr": "yszr"
+    },
+    "sz399556": {
+      "code": "399556",
+      "market": "sz",
+      "type": "指",
+      "name": "央视生态",
+      "name_en": "",
+      "py": "yangshishengtai",
+      "abbr": "ysst"
+    },
+    "sz399557": {
+      "code": "399557",
+      "market": "sz",
+      "type": "指",
+      "name": "央视文化",
+      "name_en": "",
+      "py": "yangshiwenhua",
+      "abbr": "yswh"
+    },
+    "sz399602": {
+      "code": "399602",
+      "market": "sz",
+      "type": "指",
+      "name": "中小成长",
+      "name_en": "",
+      "py": "zhongxiaochengzhang",
+      "abbr": "zxcz"
+    },
+    "sz399604": {
+      "code": "399604",
+      "market": "sz",
+      "type": "指",
+      "name": "中小价值",
+      "name_en": "",
+      "py": "zhongxiaojiazhi",
+      "abbr": "zxjz"
+    },
+    "sz399606": {
+      "code": "399606",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板R",
+      "name_en": "",
+      "py": "chuangyebanr",
+      "abbr": "cybr"
+    },
+    "sz399608": {
+      "code": "399608",
+      "market": "sz",
+      "type": "指",
+      "name": "科技100",
+      "name_en": "",
+      "py": "keji100",
+      "abbr": "kj100"
+    },
+    "sz399610": {
+      "code": "399610",
+      "market": "sz",
+      "type": "指",
+      "name": "TMT50",
+      "name_en": "",
+      "py": "tmt50",
+      "abbr": "tmt50"
+    },
+    "sz399611": {
+      "code": "399611",
+      "market": "sz",
+      "type": "指",
+      "name": "中创100R",
+      "name_en": "",
+      "py": "zhongchuang100r",
+      "abbr": "zc100r"
+    },
+    "sz399612": {
+      "code": "399612",
+      "market": "sz",
+      "type": "指",
+      "name": "中创100",
+      "name_en": "",
+      "py": "zhongchuang100",
+      "abbr": "zc100"
+    },
+    "sz399613": {
+      "code": "399613",
+      "market": "sz",
+      "type": "指",
+      "name": "深证能源",
+      "name_en": "",
+      "py": "shenzhengnengyuan",
+      "abbr": "szny"
+    },
+    "sz399614": {
+      "code": "399614",
+      "market": "sz",
+      "type": "指",
+      "name": "深证材料",
+      "name_en": "",
+      "py": "shenzhengcailiao",
+      "abbr": "szcl"
+    },
+    "sz399615": {
+      "code": "399615",
+      "market": "sz",
+      "type": "指",
+      "name": "深证工业",
+      "name_en": "",
+      "py": "shenzhenggongye",
+      "abbr": "szgy"
+    },
+    "sz399616": {
+      "code": "399616",
+      "market": "sz",
+      "type": "指",
+      "name": "深证可选",
+      "name_en": "",
+      "py": "shenzhengkexuan",
+      "abbr": "szkx"
+    },
+    "sz399617": {
+      "code": "399617",
+      "market": "sz",
+      "type": "指",
+      "name": "深证消费",
+      "name_en": "",
+      "py": "shenzhengxiaofei",
+      "abbr": "szxf"
+    },
+    "sz399618": {
+      "code": "399618",
+      "market": "sz",
+      "type": "指",
+      "name": "深证医药",
+      "name_en": "",
+      "py": "shenzhengyiyao",
+      "abbr": "szyy"
+    },
+    "sz399619": {
+      "code": "399619",
+      "market": "sz",
+      "type": "指",
+      "name": "深证金融",
+      "name_en": "",
+      "py": "shenzhengjinrong",
+      "abbr": "szjr"
+    },
+    "sz399620": {
+      "code": "399620",
+      "market": "sz",
+      "type": "指",
+      "name": "深证信息",
+      "name_en": "",
+      "py": "shenzhengxinxi",
+      "abbr": "szxx"
+    },
+    "sz399621": {
+      "code": "399621",
+      "market": "sz",
+      "type": "指",
+      "name": "深证电信",
+      "name_en": "",
+      "py": "shenzhengdianxin",
+      "abbr": "szdx"
+    },
+    "sz399622": {
+      "code": "399622",
+      "market": "sz",
+      "type": "指",
+      "name": "深证公用",
+      "name_en": "",
+      "py": "shenzhenggongyong",
+      "abbr": "szgy"
+    },
+    "sz399623": {
+      "code": "399623",
+      "market": "sz",
+      "type": "指",
+      "name": "中小基础",
+      "name_en": "",
+      "py": "zhongxiaojichu",
+      "abbr": "zxjc"
+    },
+    "sz399624": {
+      "code": "399624",
+      "market": "sz",
+      "type": "指",
+      "name": "中创400",
+      "name_en": "",
+      "py": "zhongchuang400",
+      "abbr": "zc400"
+    },
+    "sz399625": {
+      "code": "399625",
+      "market": "sz",
+      "type": "指",
+      "name": "中创500",
+      "name_en": "",
+      "py": "zhongchuang500",
+      "abbr": "zc500"
+    },
+    "sz399626": {
+      "code": "399626",
+      "market": "sz",
+      "type": "指",
+      "name": "中创成长",
+      "name_en": "",
+      "py": "zhongchuangchengzhang",
+      "abbr": "zccz"
+    },
+    "sz399627": {
+      "code": "399627",
+      "market": "sz",
+      "type": "指",
+      "name": "中创价值",
+      "name_en": "",
+      "py": "zhongchuangjiazhi",
+      "abbr": "zcjz"
+    },
+    "sz399628": {
+      "code": "399628",
+      "market": "sz",
+      "type": "指",
+      "name": "700成长",
+      "name_en": "",
+      "py": "700chengzhang",
+      "abbr": "700cz"
+    },
+    "sz399629": {
+      "code": "399629",
+      "market": "sz",
+      "type": "指",
+      "name": "700价值",
+      "name_en": "",
+      "py": "700jiazhi",
+      "abbr": "700jz"
+    },
+    "sz399630": {
+      "code": "399630",
+      "market": "sz",
+      "type": "指",
+      "name": "1000成长",
+      "name_en": "",
+      "py": "1000chengzhang",
+      "abbr": "1000cz"
+    },
+    "sz399631": {
+      "code": "399631",
+      "market": "sz",
+      "type": "指",
+      "name": "1000价值",
+      "name_en": "",
+      "py": "1000jiazhi",
+      "abbr": "1000jz"
+    },
+    "sz399632": {
+      "code": "399632",
+      "market": "sz",
+      "type": "指",
+      "name": "深100EW",
+      "name_en": "",
+      "py": "shen100ew",
+      "abbr": "s100ew"
+    },
+    "sz399633": {
+      "code": "399633",
+      "market": "sz",
+      "type": "指",
+      "name": "深300EW",
+      "name_en": "",
+      "py": "shen300ew",
+      "abbr": "s300ew"
+    },
+    "sz399634": {
+      "code": "399634",
+      "market": "sz",
+      "type": "指",
+      "name": "中小等权",
+      "name_en": "",
+      "py": "zhongxiaodengquan",
+      "abbr": "zxdq"
+    },
+    "sz399635": {
+      "code": "399635",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板EW",
+      "name_en": "",
+      "py": "chuangyebanew",
+      "abbr": "cybew"
+    },
+    "sz399636": {
+      "code": "399636",
+      "market": "sz",
+      "type": "指",
+      "name": "深证装备",
+      "name_en": "",
+      "py": "shenzhengzhuangbei",
+      "abbr": "szzb"
+    },
+    "sz399637": {
+      "code": "399637",
+      "market": "sz",
+      "type": "指",
+      "name": "深证地产",
+      "name_en": "",
+      "py": "shenzhengdichan",
+      "abbr": "szdc"
+    },
+    "sz399638": {
+      "code": "399638",
+      "market": "sz",
+      "type": "指",
+      "name": "深证环保",
+      "name_en": "",
+      "py": "shenzhenghuanbao",
+      "abbr": "szhb"
+    },
+    "sz399639": {
+      "code": "399639",
+      "market": "sz",
+      "type": "指",
+      "name": "深证大宗",
+      "name_en": "",
+      "py": "shenzhengdazong",
+      "abbr": "szdz"
+    },
+    "sz399640": {
+      "code": "399640",
+      "market": "sz",
+      "type": "指",
+      "name": "创业基础",
+      "name_en": "",
+      "py": "chuangyejichu",
+      "abbr": "cyjc"
+    },
+    "sz399641": {
+      "code": "399641",
+      "market": "sz",
+      "type": "指",
+      "name": "深证新兴",
+      "name_en": "",
+      "py": "shenzhengxinxing",
+      "abbr": "szxx"
+    },
+    "sz399642": {
+      "code": "399642",
+      "market": "sz",
+      "type": "指",
+      "name": "中小新兴",
+      "name_en": "",
+      "py": "zhongxiaoxinxing",
+      "abbr": "zxxx"
+    },
+    "sz399643": {
+      "code": "399643",
+      "market": "sz",
+      "type": "指",
+      "name": "创业新兴",
+      "name_en": "",
+      "py": "chuangyexinxing",
+      "abbr": "cyxx"
+    },
+    "sz399644": {
+      "code": "399644",
+      "market": "sz",
+      "type": "指",
+      "name": "深证时钟",
+      "name_en": "",
+      "py": "shenzhengshizhong",
+      "abbr": "szsz"
+    },
+    "sz399645": {
+      "code": "399645",
+      "market": "sz",
+      "type": "指",
+      "name": "100低波",
+      "name_en": "",
+      "py": "100dibo",
+      "abbr": "100db"
+    },
+    "sz399646": {
+      "code": "399646",
+      "market": "sz",
+      "type": "指",
+      "name": "深消费50",
+      "name_en": "",
+      "py": "shenxiaofei50",
+      "abbr": "sxf50"
+    },
+    "sz399647": {
+      "code": "399647",
+      "market": "sz",
+      "type": "指",
+      "name": "深医药50",
+      "name_en": "",
+      "py": "shenyiyao50",
+      "abbr": "syy50"
+    },
+    "sz399648": {
+      "code": "399648",
+      "market": "sz",
+      "type": "指",
+      "name": "深证GDP",
+      "name_en": "",
+      "py": "shenzhenggdp",
+      "abbr": "szgdp"
+    },
+    "sz399649": {
+      "code": "399649",
+      "market": "sz",
+      "type": "指",
+      "name": "中小红利",
+      "name_en": "",
+      "py": "zhongxiaohongli",
+      "abbr": "zxhl"
+    },
+    "sz399650": {
+      "code": "399650",
+      "market": "sz",
+      "type": "指",
+      "name": "中小治理",
+      "name_en": "",
+      "py": "zhongxiaozhili",
+      "abbr": "zxzl"
+    },
+    "sz399651": {
+      "code": "399651",
+      "market": "sz",
+      "type": "指",
+      "name": "中小责任",
+      "name_en": "",
+      "py": "zhongxiaozeren",
+      "abbr": "zxzr"
+    },
+    "sz399652": {
+      "code": "399652",
+      "market": "sz",
+      "type": "指",
+      "name": "中创高新",
+      "name_en": "",
+      "py": "zhongchuanggaoxin",
+      "abbr": "zcgx"
+    },
+    "sz399653": {
+      "code": "399653",
+      "market": "sz",
+      "type": "指",
+      "name": "深证龙头",
+      "name_en": "",
+      "py": "shenzhenglongtou",
+      "abbr": "szlt"
+    },
+    "sz399654": {
+      "code": "399654",
+      "market": "sz",
+      "type": "指",
+      "name": "深证文化",
+      "name_en": "",
+      "py": "shenzhengwenhua",
+      "abbr": "szwh"
+    },
+    "sz399655": {
+      "code": "399655",
+      "market": "sz",
+      "type": "指",
+      "name": "深证绩效",
+      "name_en": "",
+      "py": "shenzhengjixiao",
+      "abbr": "szjx"
+    },
+    "sz399656": {
+      "code": "399656",
+      "market": "sz",
+      "type": "指",
+      "name": "100绩效",
+      "name_en": "",
+      "py": "100jixiao",
+      "abbr": "100jx"
+    },
+    "sz399657": {
+      "code": "399657",
+      "market": "sz",
+      "type": "指",
+      "name": "300绩效",
+      "name_en": "",
+      "py": "300jixiao",
+      "abbr": "300jx"
+    },
+    "sz399658": {
+      "code": "399658",
+      "market": "sz",
+      "type": "指",
+      "name": "中小绩效",
+      "name_en": "",
+      "py": "zhongxiaojixiao",
+      "abbr": "zxjx"
+    },
+    "sz399659": {
+      "code": "399659",
+      "market": "sz",
+      "type": "指",
+      "name": "深成指EW",
+      "name_en": "",
+      "py": "shenchengzhiew",
+      "abbr": "sczew"
+    },
+    "sz399660": {
+      "code": "399660",
+      "market": "sz",
+      "type": "指",
+      "name": "中创EW",
+      "name_en": "",
+      "py": "zhongchuangew",
+      "abbr": "zcew"
+    },
+    "sz399661": {
+      "code": "399661",
+      "market": "sz",
+      "type": "指",
+      "name": "深证低波",
+      "name_en": "",
+      "py": "shenzhengdibo",
+      "abbr": "szdb"
+    },
+    "sz399662": {
+      "code": "399662",
+      "market": "sz",
+      "type": "指",
+      "name": "深证高贝",
+      "name_en": "",
+      "py": "shenzhenggaobei",
+      "abbr": "szgb"
+    },
+    "sz399663": {
+      "code": "399663",
+      "market": "sz",
+      "type": "指",
+      "name": "中小低波",
+      "name_en": "",
+      "py": "zhongxiaodibo",
+      "abbr": "zxdb"
+    },
+    "sz399664": {
+      "code": "399664",
+      "market": "sz",
+      "type": "指",
+      "name": "中小高贝",
+      "name_en": "",
+      "py": "zhongxiaogaobei",
+      "abbr": "zxgb"
+    },
+    "sz399665": {
+      "code": "399665",
+      "market": "sz",
+      "type": "指",
+      "name": "中创低波",
+      "name_en": "",
+      "py": "zhongchuangdibo",
+      "abbr": "zcdb"
+    },
+    "sz399666": {
+      "code": "399666",
+      "market": "sz",
+      "type": "指",
+      "name": "中创高贝",
+      "name_en": "",
+      "py": "zhongchuanggaobei",
+      "abbr": "zcgb"
+    },
+    "sz399667": {
+      "code": "399667",
+      "market": "sz",
+      "type": "指",
+      "name": "创业成长",
+      "name_en": "",
+      "py": "chuangyechengzhang",
+      "abbr": "cycz"
+    },
+    "sz399668": {
+      "code": "399668",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板V",
+      "name_en": "",
+      "py": "chuangyebanv",
+      "abbr": "cybv"
+    },
+    "sz399669": {
+      "code": "399669",
+      "market": "sz",
+      "type": "指",
+      "name": "深证农业",
+      "name_en": "",
+      "py": "shenzhengnongye",
+      "abbr": "szny"
+    },
+    "sz399670": {
+      "code": "399670",
+      "market": "sz",
+      "type": "指",
+      "name": "深周期50",
+      "name_en": "",
+      "py": "shenzhouqi50",
+      "abbr": "szq50"
+    },
+    "sz399671": {
+      "code": "399671",
+      "market": "sz",
+      "type": "指",
+      "name": "深防御50",
+      "name_en": "",
+      "py": "shenfangyu50",
+      "abbr": "sfy50"
+    },
+    "sz399672": {
+      "code": "399672",
+      "market": "sz",
+      "type": "指",
+      "name": "深红利50",
+      "name_en": "",
+      "py": "shenhongli50",
+      "abbr": "shl50"
+    },
+    "sz399673": {
+      "code": "399673",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板50",
+      "name_en": "",
+      "py": "chuangyeban50",
+      "abbr": "cyb50"
+    },
+    "sz399674": {
+      "code": "399674",
+      "market": "sz",
+      "type": "指",
+      "name": "深A医药",
+      "name_en": "",
+      "py": "shenayiyao",
+      "abbr": "sayy"
+    },
+    "sz399675": {
+      "code": "399675",
+      "market": "sz",
+      "type": "指",
+      "name": "深互联网",
+      "name_en": "",
+      "py": "shenhulianwang",
+      "abbr": "shlw"
+    },
+    "sz399676": {
+      "code": "399676",
+      "market": "sz",
+      "type": "指",
+      "name": "深医药EW",
+      "name_en": "",
+      "py": "shenyiyaoew",
+      "abbr": "syyew"
+    },
+    "sz399677": {
+      "code": "399677",
+      "market": "sz",
+      "type": "指",
+      "name": "深互联EW",
+      "name_en": "",
+      "py": "shenhulianew",
+      "abbr": "shlew"
+    },
+    "sz399678": {
+      "code": "399678",
+      "market": "sz",
+      "type": "指",
+      "name": "深次新股",
+      "name_en": "",
+      "py": "shencixingu",
+      "abbr": "scxg"
+    },
+    "sz399679": {
+      "code": "399679",
+      "market": "sz",
+      "type": "指",
+      "name": "深证200R",
+      "name_en": "",
+      "py": "shenzheng200r",
+      "abbr": "sz200r"
+    },
+    "sz399680": {
+      "code": "399680",
+      "market": "sz",
+      "type": "指",
+      "name": "深成能源",
+      "name_en": "",
+      "py": "shenchengnengyuan",
+      "abbr": "scny"
+    },
+    "sz399681": {
+      "code": "399681",
+      "market": "sz",
+      "type": "指",
+      "name": "深成材料",
+      "name_en": "",
+      "py": "shenchengcailiao",
+      "abbr": "sccl"
+    },
+    "sz399682": {
+      "code": "399682",
+      "market": "sz",
+      "type": "指",
+      "name": "深成工业",
+      "name_en": "",
+      "py": "shenchenggongye",
+      "abbr": "scgy"
+    },
+    "sz399683": {
+      "code": "399683",
+      "market": "sz",
+      "type": "指",
+      "name": "深成可选",
+      "name_en": "",
+      "py": "shenchengkexuan",
+      "abbr": "sckx"
+    },
+    "sz399684": {
+      "code": "399684",
+      "market": "sz",
+      "type": "指",
+      "name": "深成消费",
+      "name_en": "",
+      "py": "shenchengxiaofei",
+      "abbr": "scxf"
+    },
+    "sz399685": {
+      "code": "399685",
+      "market": "sz",
+      "type": "指",
+      "name": "深成医药",
+      "name_en": "",
+      "py": "shenchengyiyao",
+      "abbr": "scyy"
+    },
+    "sz399686": {
+      "code": "399686",
+      "market": "sz",
+      "type": "指",
+      "name": "深成金融",
+      "name_en": "",
+      "py": "shenchengjinrong",
+      "abbr": "scjr"
+    },
+    "sz399687": {
+      "code": "399687",
+      "market": "sz",
+      "type": "指",
+      "name": "深成信息",
+      "name_en": "",
+      "py": "shenchengxinxi",
+      "abbr": "scxx"
+    },
+    "sz399688": {
+      "code": "399688",
+      "market": "sz",
+      "type": "指",
+      "name": "深成电信",
+      "name_en": "",
+      "py": "shenchengdianxin",
+      "abbr": "scdx"
+    },
+    "sz399689": {
+      "code": "399689",
+      "market": "sz",
+      "type": "指",
+      "name": "深成公用",
+      "name_en": "",
+      "py": "shenchenggongyong",
+      "abbr": "scgy"
+    },
+    "sz399692": {
+      "code": "399692",
+      "market": "sz",
+      "type": "指",
+      "name": "创业低波",
+      "name_en": "",
+      "py": "chuangyedibo",
+      "abbr": "cydb"
+    },
+    "sz399693": {
+      "code": "399693",
+      "market": "sz",
+      "type": "指",
+      "name": "安防产业",
+      "name_en": "",
+      "py": "anfangchanye",
+      "abbr": "afcy"
+    },
+    "sz399694": {
+      "code": "399694",
+      "market": "sz",
+      "type": "指",
+      "name": "创业高贝",
+      "name_en": "",
+      "py": "chuangyegaobei",
+      "abbr": "cygb"
+    },
+    "sz399695": {
+      "code": "399695",
+      "market": "sz",
+      "type": "指",
+      "name": "深证节能",
+      "name_en": "",
+      "py": "shenzhengjieneng",
+      "abbr": "szjn"
+    },
+    "sz399696": {
+      "code": "399696",
+      "market": "sz",
+      "type": "指",
+      "name": "深证创投",
+      "name_en": "",
+      "py": "shenzhengchuangtou",
+      "abbr": "szct"
+    },
+    "sz399697": {
+      "code": "399697",
+      "market": "sz",
+      "type": "指",
+      "name": "中关村60",
+      "name_en": "",
+      "py": "zhongguancun60",
+      "abbr": "zgc60"
+    },
+    "sz399698": {
+      "code": "399698",
+      "market": "sz",
+      "type": "指",
+      "name": "优势成长",
+      "name_en": "",
+      "py": "youshichengzhang",
+      "abbr": "yscz"
+    },
+    "sz399699": {
+      "code": "399699",
+      "market": "sz",
+      "type": "指",
+      "name": "金融科技",
+      "name_en": "",
+      "py": "jinrongkeji",
+      "abbr": "jrkj"
+    },
+    "sz399701": {
+      "code": "399701",
+      "market": "sz",
+      "type": "指",
+      "name": "深证F60",
+      "name_en": "",
+      "py": "shenzhengf60",
+      "abbr": "szf60"
+    },
+    "sz399702": {
+      "code": "399702",
+      "market": "sz",
+      "type": "指",
+      "name": "深证F120",
+      "name_en": "",
+      "py": "shenzhengf120",
+      "abbr": "szf120"
+    },
+    "sz399703": {
+      "code": "399703",
+      "market": "sz",
+      "type": "指",
+      "name": "深证F200",
+      "name_en": "",
+      "py": "shenzhengf200",
+      "abbr": "szf200"
+    },
+    "sz399704": {
+      "code": "399704",
+      "market": "sz",
+      "type": "指",
+      "name": "深证上游",
+      "name_en": "",
+      "py": "shenzhengshangyou",
+      "abbr": "szsy"
+    },
+    "sz399705": {
+      "code": "399705",
+      "market": "sz",
+      "type": "指",
+      "name": "深证中游",
+      "name_en": "",
+      "py": "shenzhengzhongyou",
+      "abbr": "szzy"
+    },
+    "sz399706": {
+      "code": "399706",
+      "market": "sz",
+      "type": "指",
+      "name": "深证下游",
+      "name_en": "",
+      "py": "shenzhengxiayou",
+      "abbr": "szxy"
+    },
+    "sz399707": {
+      "code": "399707",
+      "market": "sz",
+      "type": "指",
+      "name": "CSSW证券",
+      "name_en": "",
+      "py": "csswzhengquan",
+      "abbr": "csswzq"
+    },
+    "sz399750": {
+      "code": "399750",
+      "market": "sz",
+      "type": "指",
+      "name": "深主板50",
+      "name_en": "",
+      "py": "shenzhuban50",
+      "abbr": "szb50"
+    },
+    "sz399802": {
+      "code": "399802",
+      "market": "sz",
+      "type": "指",
+      "name": "500深市",
+      "name_en": "",
+      "py": "500shenshi",
+      "abbr": "500ss"
+    },
+    "sz399803": {
+      "code": "399803",
+      "market": "sz",
+      "type": "指",
+      "name": "工业4.0",
+      "name_en": "",
+      "py": "gongye4.0",
+      "abbr": "gy4.0"
+    },
+    "sz399804": {
+      "code": "399804",
+      "market": "sz",
+      "type": "指",
+      "name": "中证体育",
+      "name_en": "",
+      "py": "zhongzhengtiyu",
+      "abbr": "zzty"
+    },
+    "sz399805": {
+      "code": "399805",
+      "market": "sz",
+      "type": "指",
+      "name": "互联金融",
+      "name_en": "",
+      "py": "hulianjinrong",
+      "abbr": "hljr"
+    },
+    "sz399806": {
+      "code": "399806",
+      "market": "sz",
+      "type": "指",
+      "name": "环境治理",
+      "name_en": "",
+      "py": "huanjingzhili",
+      "abbr": "hjzl"
+    },
+    "sz399807": {
+      "code": "399807",
+      "market": "sz",
+      "type": "指",
+      "name": "高铁产业",
+      "name_en": "",
+      "py": "gaotiechanye",
+      "abbr": "gtcy"
+    },
+    "sz399808": {
+      "code": "399808",
+      "market": "sz",
+      "type": "指",
+      "name": "中证新能",
+      "name_en": "",
+      "py": "zhongzhengxinneng",
+      "abbr": "zzxn"
+    },
+    "sz399809": {
+      "code": "399809",
+      "market": "sz",
+      "type": "指",
+      "name": "保险主题",
+      "name_en": "",
+      "py": "baoxianzhuti",
+      "abbr": "bxzt"
+    },
+    "sz399810": {
+      "code": "399810",
+      "market": "sz",
+      "type": "指",
+      "name": "CSSW传媒",
+      "name_en": "",
+      "py": "csswchuanmei",
+      "abbr": "csswcm"
+    },
+    "sz399811": {
+      "code": "399811",
+      "market": "sz",
+      "type": "指",
+      "name": "CSSW电子",
+      "name_en": "",
+      "py": "csswdianzi",
+      "abbr": "csswdz"
+    },
+    "sz399812": {
+      "code": "399812",
+      "market": "sz",
+      "type": "指",
+      "name": "养老产业",
+      "name_en": "",
+      "py": "yanglaochanye",
+      "abbr": "ylcy"
+    },
+    "sz399813": {
+      "code": "399813",
+      "market": "sz",
+      "type": "指",
+      "name": "中证国安",
+      "name_en": "",
+      "py": "zhongzhengguoan",
+      "abbr": "zzga"
+    },
+    "sz399814": {
+      "code": "399814",
+      "market": "sz",
+      "type": "指",
+      "name": "大农业",
+      "name_en": "",
+      "py": "danongye",
+      "abbr": "dny"
+    },
+    "sz399850": {
+      "code": "399850",
+      "market": "sz",
+      "type": "指",
+      "name": "深证50",
+      "name_en": "",
+      "py": "shenzheng50",
+      "abbr": "sz50"
+    },
+    "sz399959": {
+      "code": "399959",
+      "market": "sz",
+      "type": "指",
+      "name": "军工指数",
+      "name_en": "",
+      "py": "jungongzhishu",
+      "abbr": "jgzs"
+    },
+    "sz399965": {
+      "code": "399965",
+      "market": "sz",
+      "type": "指",
+      "name": "800地产",
+      "name_en": "",
+      "py": "800dichan",
+      "abbr": "800dc"
+    },
+    "sz399966": {
+      "code": "399966",
+      "market": "sz",
+      "type": "指",
+      "name": "800证保",
+      "name_en": "",
+      "py": "800zhengbao",
+      "abbr": "800zb"
+    },
+    "sz399967": {
+      "code": "399967",
+      "market": "sz",
+      "type": "指",
+      "name": "中证军工",
+      "name_en": "",
+      "py": "zhongzhengjungong",
+      "abbr": "zzjg"
+    },
+    "sz399970": {
+      "code": "399970",
+      "market": "sz",
+      "type": "指",
+      "name": "移动互联",
+      "name_en": "",
+      "py": "yidonghulian",
+      "abbr": "ydhl"
+    },
+    "sz399971": {
+      "code": "399971",
+      "market": "sz",
+      "type": "指",
+      "name": "中证传媒",
+      "name_en": "",
+      "py": "zhongzhengchuanmei",
+      "abbr": "zzcm"
+    },
+    "sz399972": {
+      "code": "399972",
+      "market": "sz",
+      "type": "指",
+      "name": "300深市",
+      "name_en": "",
+      "py": "300shenshi",
+      "abbr": "300ss"
+    },
+    "sz399973": {
+      "code": "399973",
+      "market": "sz",
+      "type": "指",
+      "name": "中证国防",
+      "name_en": "",
+      "py": "zhongzhengguofang",
+      "abbr": "zzgf"
+    },
+    "sz399974": {
+      "code": "399974",
+      "market": "sz",
+      "type": "指",
+      "name": "国企改革",
+      "name_en": "",
+      "py": "guoqigaige",
+      "abbr": "gqgg"
+    },
+    "sz399975": {
+      "code": "399975",
+      "market": "sz",
+      "type": "指",
+      "name": "证券公司",
+      "name_en": "",
+      "py": "zhengquangongsi",
+      "abbr": "zqgs"
+    },
+    "sz399976": {
+      "code": "399976",
+      "market": "sz",
+      "type": "指",
+      "name": "CS新能车",
+      "name_en": "",
+      "py": "csxinnengche",
+      "abbr": "csxnc"
+    },
+    "sz399983": {
+      "code": "399983",
+      "market": "sz",
+      "type": "指",
+      "name": "地产等权",
+      "name_en": "",
+      "py": "dichandengquan",
+      "abbr": "dcdq"
+    },
+    "sz399986": {
+      "code": "399986",
+      "market": "sz",
+      "type": "指",
+      "name": "中证银行",
+      "name_en": "",
+      "py": "zhongzhengyinhang",
+      "abbr": "zzyh"
+    },
+    "sz399987": {
+      "code": "399987",
+      "market": "sz",
+      "type": "指",
+      "name": "中证酒",
+      "name_en": "",
+      "py": "zhongzhengjiu",
+      "abbr": "zzj"
+    },
+    "sz399989": {
+      "code": "399989",
+      "market": "sz",
+      "type": "指",
+      "name": "中证医疗",
+      "name_en": "",
+      "py": "zhongzhengyiliao",
+      "abbr": "zzyl"
+    },
+    "sz399990": {
+      "code": "399990",
+      "market": "sz",
+      "type": "指",
+      "name": "煤炭等权",
+      "name_en": "",
+      "py": "meitandengquan",
+      "abbr": "mtdq"
+    },
+    "sz399991": {
+      "code": "399991",
+      "market": "sz",
+      "type": "指",
+      "name": "一带一路",
+      "name_en": "",
+      "py": "yidaiyilu",
+      "abbr": "ydyl"
+    },
+    "sz399992": {
+      "code": "399992",
+      "market": "sz",
+      "type": "指",
+      "name": "CSWD并购",
+      "name_en": "",
+      "py": "cswdbinggou",
+      "abbr": "cswdbg"
+    },
+    "sz399993": {
+      "code": "399993",
+      "market": "sz",
+      "type": "指",
+      "name": "CSWD生科",
+      "name_en": "",
+      "py": "cswdshengke",
+      "abbr": "cswdsk"
+    },
+    "sz399994": {
+      "code": "399994",
+      "market": "sz",
+      "type": "指",
+      "name": "信息安全",
+      "name_en": "",
+      "py": "xinxianquan",
+      "abbr": "xxaq"
+    },
+    "sz399995": {
+      "code": "399995",
+      "market": "sz",
+      "type": "指",
+      "name": "基建工程",
+      "name_en": "",
+      "py": "jijiangongcheng",
+      "abbr": "jjgc"
+    },
+    "sz399996": {
+      "code": "399996",
+      "market": "sz",
+      "type": "指",
+      "name": "智能家居",
+      "name_en": "",
+      "py": "zhinengjiaju",
+      "abbr": "znjj"
+    },
+    "sz399997": {
+      "code": "399997",
+      "market": "sz",
+      "type": "指",
+      "name": "中证白酒",
+      "name_en": "",
+      "py": "zhongzhengbaijiu",
+      "abbr": "zzbj"
+    },
+    "sz399998": {
+      "code": "399998",
+      "market": "sz",
+      "type": "指",
+      "name": "中证煤炭",
+      "name_en": "",
+      "py": "zhongzhengmeitan",
+      "abbr": "zzmt"
+    },
+    "sz970070": {
+      "code": "970070",
+      "market": "sz",
+      "type": "指",
+      "name": "创业板人工智能",
+      "name_en": "",
+      "py": "chuangyebanrengongzhineng",
+      "abbr": "cybrgzn"
+    },
+    "sz980001": {
+      "code": "980001",
+      "market": "sz",
+      "type": "指",
+      "name": "湾创100",
+      "name_en": "",
+      "py": "wanchuang100",
+      "abbr": "wc100"
+    },
+    "sz980015": {
+      "code": "980015",
+      "market": "sz",
+      "type": "指",
+      "name": "疫苗生科",
+      "name_en": "",
+      "py": "yimiaoshengke",
+      "abbr": "ymsk"
+    },
+    "sz980016": {
+      "code": "980016",
+      "market": "sz",
+      "type": "指",
+      "name": "医疗健康",
+      "name_en": "",
+      "py": "yiliaojiankang",
+      "abbr": "yljk"
+    },
+    "sz980017": {
+      "code": "980017",
+      "market": "sz",
+      "type": "指",
+      "name": "国证芯片",
+      "name_en": "",
+      "py": "guozhengxinpian",
+      "abbr": "gzxp"
+    },
+    "sz980018": {
+      "code": "980018",
+      "market": "sz",
+      "type": "指",
+      "name": "卫星通信",
+      "name_en": "",
+      "py": "weixingtongxin",
+      "abbr": "wxtx"
+    },
+    "sz980022": {
+      "code": "980022",
+      "market": "sz",
+      "type": "指",
+      "name": "机器人产业",
+      "name_en": "",
+      "py": "jiqirenchanye",
+      "abbr": "jqrcy"
+    },
+    "sz980023": {
+      "code": "980023",
+      "market": "sz",
+      "type": "指",
+      "name": "南山50",
+      "name_en": "",
+      "py": "nanshan50",
+      "abbr": "ns50"
+    },
+    "sz980027": {
+      "code": "980027",
+      "market": "sz",
+      "type": "指",
+      "name": "国证储能电池",
+      "name_en": "",
+      "py": "guozhengchunengdianchi",
+      "abbr": "gzcndc"
+    },
+    "sz980028": {
+      "code": "980028",
+      "market": "sz",
+      "type": "指",
+      "name": "龙头家电",
+      "name_en": "",
+      "py": "longtoujiadian",
+      "abbr": "ltjd"
+    },
+    "sz980030": {
+      "code": "980030",
+      "market": "sz",
+      "type": "指",
+      "name": "消费电子",
+      "name_en": "",
+      "py": "xiaofeidianzi",
+      "abbr": "xfdz"
+    },
+    "sz980032": {
+      "code": "980032",
+      "market": "sz",
+      "type": "指",
+      "name": "新能电池",
+      "name_en": "",
+      "py": "xinnengdianchi",
+      "abbr": "xndc"
+    },
+    "sz980035": {
+      "code": "980035",
+      "market": "sz",
+      "type": "指",
+      "name": "化肥农药",
+      "name_en": "",
+      "py": "huafeinongyao",
+      "abbr": "hfny"
+    },
+    "sz980068": {
+      "code": "980068",
+      "market": "sz",
+      "type": "指",
+      "name": "蓝色100",
+      "name_en": "",
+      "py": "lanse100",
+      "abbr": "ls100"
+    },
+    "sz980076": {
+      "code": "980076",
+      "market": "sz",
+      "type": "指",
+      "name": "通用航空",
+      "name_en": "",
+      "py": "tongyonghangkong",
+      "abbr": "tyhk"
+    },
+    "sz980092": {
+      "code": "980092",
+      "market": "sz",
+      "type": "指",
+      "name": "自由现金流",
+      "name_en": "",
+      "py": "ziyouxianjinliu",
+      "abbr": "zyxjl"
+    }
+  }
+}

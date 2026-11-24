@@ -86,6 +86,9 @@
     return cell;
   }
 
+  /** 每行最多直接显示 10 只领涨股；主进程给了 20 只，多出来的用 +N 提示。 */
+  const TOP_LIMIT = 10;
+
   function renderRow(row, index) {
     const tr = document.createElement('tr');
 
@@ -94,7 +97,9 @@
     const name = document.createElement('td');
     name.className = 'col-name';
     name.textContent = row.name || row.id || '—';
-    name.title = `${row.id || ''}｜池 ${row.stockCount == null ? '—' : row.stockCount} 只｜已报价 ${row.pricedCount == null ? '—' : row.pricedCount} 只`;
+    name.title = `${row.id || ''}｜池 ${row.stockCount == null ? '—' : row.stockCount} 只`
+      + `｜已报价 ${row.pricedCount == null ? '—' : row.pricedCount} 只`
+      + `｜池均等权 ${fmtPct(row.avgPct)}`;
     tr.appendChild(name);
 
     // 板块自身涨幅：这一列才是排序键。拿不到就是「—」（绝不拿 avgPct 冒充）。
@@ -114,30 +119,36 @@
     const match = document.createElement('span');
     match.className = `tag ${row.boardMatch === 'miss' ? 'miss' : row.boardMatch || ''}`;
     match.textContent = MATCH_LABELS[row.boardMatch] || row.boardMatch || '—';
-    if (Number.isFinite(row.boardConstituentCount)) {
-      match.title = `板块成分 ${row.boardConstituentCount} 只`;
-    }
+    const anchor = row.boardAnchor === 'pool' ? '扩池板块'
+      : row.boardAnchor === 'name' ? '同名板块'
+        : row.boardAnchor === 'none' ? '未锚定' : '';
+    board.title = `锚定板块：${row.boardName || '—'} ${fmtPct(row.boardPct)}`
+      + `${anchor ? `｜${anchor}` : ''}`
+      + `${Number.isFinite(row.boardConstituentCount) ? `｜成分 ${row.boardConstituentCount} 只` : ''}`;
     board.appendChild(match);
     tr.appendChild(board);
 
-    // 池均涨幅：参考列，不是排序键。
-    tr.appendChild(td(fmtPct(row.avgPct), `num col-avg ${clsFor(row.avgPct)}`,
-      `池内 ${row.pricedCount == null ? 0 : row.pricedCount} 只有报价的等权均值`));
-
-    tr.appendChild(td(row.stockCount == null ? '—' : String(row.stockCount), 'num col-count'));
-
+    // 领涨股：直接列出每只票的具体涨幅，不再只给 3 个会截断的 chip。
     const top = document.createElement('td');
     top.className = 'col-top';
     const chips = document.createElement('div');
     chips.className = 'chips';
-    for (const s of (row.top || []).slice(0, 3)) {
+    const list = Array.isArray(row.top) ? row.top : [];
+    for (const s of list.slice(0, TOP_LIMIT)) {
       const chip = document.createElement('span');
       chip.className = `chip ${clsFor(s.changePct)}`;
       chip.textContent = `${s.name} ${fmtPct(s.changePct)}`;
-      chip.title = `${s.code || ''} ${s.name}`;
+      chip.title = `${s.code || ''} ${s.name}｜现价 ${s.price == null ? '—' : s.price}｜涨幅 ${fmtPct(s.changePct)}`;
       chips.appendChild(chip);
     }
-    if (!chips.childElementCount) chips.textContent = '—';
+    if (!chips.childElementCount) {
+      chips.textContent = '—（无行情）';
+    } else if (list.length > TOP_LIMIT) {
+      const more = document.createElement('span');
+      more.className = 'chip more';
+      more.textContent = `+${list.length - TOP_LIMIT}`;
+      chips.appendChild(more);
+    }
     top.appendChild(chips);
     tr.appendChild(top);
 

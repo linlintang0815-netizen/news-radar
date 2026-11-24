@@ -63,9 +63,11 @@ const sectorSources = require('./main/sector-sources');
 const sectorEngine = require('./main/sector-engine');
 const sectorWindow = require('./main/sector-window');
 const themeRank = require('./main/theme-rank');
-const themeWindow = require('./main/theme-window');
 const hotpoolEngine = require('./main/hotpool-engine');
 const hotpoolWindow = require('./main/hotpool-window');
+const ai = require('./main/ai');
+const aiContext = require('./main/ai-context');
+const aiWindow = require('./main/ai-window');
 
 const APP_TITLE = '选股王桌面版';
 const APP_USER_MODEL_ID = 'com.newsradar.desktop';
@@ -122,6 +124,7 @@ let feedEngine = null;
 let sector = null;
 let hotpool = null;
 let themeRanker = null;
+let aiService = null;
 let lastThemePayload = null;
 let lastThemeAutoPushAt = 0;
 // 每次计算一个代号：渲染层据此丢弃迟到的 progress，避免它盖掉更新的结果。
@@ -176,6 +179,17 @@ function whenReady() {
     // 端侧热点池引擎：龙虎榜 → 热点池 → 情绪温度计（单飞 / 时段门控 / 数据层落盘）。
     hotpool = createHotpoolEngine();
     hotpool.start();
+
+    // AI 汇总：只读上面几份现成快照，不自己抓数据、不连自建服务器。
+    // API Key 只在 secrets.json 里由 ai.js 读取，不进 config、不进 IPC 返回值。
+    aiService = ai.createAi({
+      cacheDir: app.getPath('userData'),
+      logger: aiLogger,
+      getConfig: () => config,
+      getSnapshot: buildAiSnapshot,
+      isValidCode: isValidAiCode,
+      onProgress: (stage) => aiWindow.push({ type: 'progress', stage }),
+    });
 
     createWidget();
     createTray();
@@ -255,6 +269,7 @@ function whenReady() {
     }
     if (sector) sector.stop();
     if (hotpool) hotpool.stop();
+    if (aiService) aiService.cancel();
   });
 }
 
@@ -435,12 +450,23 @@ function rebuildTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: `显示 / 隐藏（${HOTKEY_TOGGLE}）`, click: () => showWidget() },
     { label: '快讯…', click: () => openFeed() },
-    { label: '板块…', click: () => openSector() },
-    { label: '题材排行…', click: () => openTheme() },
-    { label: '热点池…', click: () => openHotpool('pool') },
-    { label: '连板梯队…', click: () => openHotpool('ladder') },
-    { label: '龙虎榜…', click: () => openHotpool('billboard') },
-    { label: '情绪…', click: () => openHotpool('sentiment') },
+    { label: 'AI 汇总…', click: () => openAi() },
+    {
+      label: '板块 / 题材',
+      submenu: [
+        { label: '板块…', click: () => openSector('sector') },
+        { label: '题材排行…', click: () => openTheme() },
+      ],
+    },
+    {
+      label: '热点池',
+      submenu: [
+        { label: '热点池…', click: () => openHotpool('pool') },
+        { label: '连板梯队…', click: () => openHotpool('ladder') },
+        { label: '龙虎榜…', click: () => openHotpool('billboard') },
+        { label: '情绪…', click: () => openHotpool('sentiment') },
+      ],
+    },
     { label: '管理自选…', click: () => openManage() },
     { type: 'separator' },
     {
@@ -588,6 +614,7 @@ function updateConfig(patch) {
 
 function onConfigChanged(patch) {
   if (!patch || typeof patch !== 'object') return;
+  if (Object.prototype.hasOwnProperty.call(patch, 'theme')) applyNativeTheme();
   if (Object.prototype.hasOwnProperty.call(patch, 'refreshMs')) startRefresh();
   if (Object.prototype.hasOwnProperty.call(patch, 'opacity')) {
     applyOpacity();
@@ -596,6 +623,10 @@ function onConfigChanged(patch) {
   if (Object.prototype.hasOwnProperty.call(patch, 'taskbar')) {
     applyTaskbar();
     rebuildTrayMenu();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'ai')) {
+    if (aiService) aiService.onConfigChanged();
+    aiWindow.push({ type: 'status', status: aiService ? aiService.status() : null });
   }
   if (Object.prototype.hasOwnProperty.call(patch, 'clickThrough')) {
     clickThrough = Boolean(config.clickThrough);
@@ -684,6 +715,24 @@ function resolveTaskbarEntries() {
   return entries.slice(0, count);
 }
 
+/**
+ * 取这一批行情里最新的「行情时间」（腾讯字段 30 / 新浪日期+时间），
+ * 而不是拉取时刻。周末和节假日上游不产生新数据，用拉取时间会把上一交易日的
+ * 收盘价标成「刚刚更新」。任何一条没有行情时间时返回 null，由前端回退。
+ */
+function latestQuoteTime(quotes = []) {
+  let best = null;
+  let bestMs = 0;
+  for (const q of quotes) {
+    if (!q || !q.time) continue;
+    const ms = Date.parse(q.time);
+    if (!Number.isFinite(ms) || ms <= 0 || ms <= bestMs) continue;
+    bestMs = ms;
+    best = q.time;
+  }
+  return best;
+}
+
 async function refreshNow() {
   if (refreshing) return lastPayload;
   refreshing = true;
@@ -699,33 +748,44 @@ async function refreshNow() {
     const merged = [...mergedMap.values()];
 
     if (!merged.length) {
-      lastPayload = { quotes: [], error: null, at, missing: [] };
-      lastTaskbarPayload = { quotes: [], error: null, at, missing: [] };
+      lastPayload = { quotes: [], error: null, at, dataAt: null, missing: [] };
+      lastTaskbarPayload = { quotes: [], error: null, at, dataAt: null, missing: [] };
     } else {
       const result = await quotes.fetchQuotes(merged, { timeoutMs: 5000 });
       const byKey = new Map((result.quotes || []).map((q) => [q.key, q]));
       const pick = (entries) => entries.map((e) => byKey.get(e.key)).filter(Boolean);
+      const dataAt = latestQuoteTime(result.quotes);
       lastPayload = {
         quotes: pick(watchEntries),
         error: result.error,
         at,
+        dataAt,
         missing: result.missing,
       };
       lastTaskbarPayload = {
         quotes: pick(taskbarEntries),
         error: result.error,
         at,
+        dataAt,
         missing: result.missing,
       };
     }
   } catch (err) {
     console.warn('[quotes] 刷新异常：', err);
     const message = `行情刷新异常：${err && err.message ? err.message : err}`;
-    lastPayload = { quotes: lastPayload.quotes || [], error: message, at, missing: [] };
+    // 拉取失败时保留上一次的行情时间，别把旧数据的时间戳刷成「现在」。
+    lastPayload = {
+      quotes: lastPayload.quotes || [],
+      error: message,
+      at,
+      dataAt: lastPayload.dataAt || null,
+      missing: [],
+    };
     lastTaskbarPayload = {
       quotes: lastTaskbarPayload.quotes || [],
       error: message,
       at,
+      dataAt: lastTaskbarPayload.dataAt || null,
       missing: [],
     };
   } finally {
@@ -755,10 +815,31 @@ function pushQuotes() {
 }
 
 function pushConfig() {
-  const win = getWidget();
-  if (win) win.webContents.send('config', config);
-  if (manageWindow && !manageWindow.isDestroyed()) {
-    manageWindow.webContents.send('config', config);
+  // 配色由 preload.js 直接订阅 'config' 应用，所以必须广播到所有窗口，
+  // 不能只发浮窗和管理窗（快讯 / 板块 / 题材 / 热点池也要跟着换色）。
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send('config', config);
+  }
+}
+
+/** 非透明窗口的原生底色：避免浅色页面加载前闪一下深色。 */
+const THEME_NATIVE_BG = {
+  blue: '#f5f8fd',
+  green: '#f4faf6',
+  orange: '#fdf8f3',
+  purple: '#f9f7fd',
+};
+
+function applyNativeTheme() {
+  const widgetWin = getWidget();
+  const taskbarWin = taskbar.getWindow();
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (win.isDestroyed() || win === widgetWin || win === taskbarWin) continue;
+    try {
+      win.setBackgroundColor(THEME_NATIVE_BG[config.theme] || THEME_NATIVE_BG.blue);
+    } catch (_) {
+      /* 某些平台不支持运行时改底色，忽略即可 */
+    }
   }
 }
 
@@ -857,11 +938,19 @@ function pushSector() {
   sectorWindow.push(sector.payload(200));
 }
 
-function openSector() {
+/** 板块与题材共用一个窗口；view 决定打开后停在哪个视图。 */
+function openSector(view) {
   sectorWindow.open({
     preloadPath: PRELOAD,
     rendererDir: RENDERER_DIR,
-    push: () => pushSector(),
+    view,
+    push: () => {
+      pushSector();
+      // 题材视图不在启动页：补一份已算好的快照。首次加载由 theme.js 自己走 theme:list。
+      if (sectorWindow.getView() === 'theme' && lastThemePayload) {
+        sectorWindow.pushTheme(lastThemePayload);
+      }
+    },
   });
 }
 
@@ -965,6 +1054,7 @@ function findBoardFromSector(name) {
       return {
         boardId: r.sectorId,
         boardName: bn,
+        kind: r.kind || null,
         match: 'exact',
         changePct: boardPctFromSector(r.sectorId),
         constituentCount: boardMemberCount(r.sectorId),
@@ -976,6 +1066,7 @@ function findBoardFromSector(name) {
     return {
       boardId: affix.sectorId,
       boardName: String(affix.name || ''),
+      kind: affix.kind || null,
       match: 'affix',
       changePct: boardPctFromSector(affix.sectorId),
       constituentCount: boardMemberCount(affix.sectorId),
@@ -996,7 +1087,7 @@ async function computeTheme(opts = {}) {
     sort: opts.sort || 'board',
     limit: Number.isFinite(opts.limit) ? opts.limit : 0,
     force: opts.force === true,
-    onProgress: (p) => themeWindow.push({ type: 'progress', gen, ...p }),
+    onProgress: (p) => sectorWindow.pushTheme({ type: 'progress', gen, ...p }),
   });
   if (payload) payload.gen = gen;
   lastThemePayload = payload;
@@ -1006,7 +1097,7 @@ async function computeTheme(opts = {}) {
 async function refreshTheme(opts = {}) {
   try {
     const payload = await computeTheme(opts);
-    if (payload) themeWindow.push(payload);
+    if (payload) sectorWindow.pushTheme(payload);
     return payload;
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
@@ -1017,21 +1108,15 @@ async function refreshTheme(opts = {}) {
 
 /** 窗口开着时跟随板块轮询补推（节流，避免每轮都重拉 2,296 只行情）。 */
 function autoPushTheme() {
-  if (!themeWindow.getWindow()) return;
+  // 题材与板块同窗：只有停在题材视图时才做低频补推，板块视图不白算。
+  if (!sectorWindow.getWindow() || sectorWindow.getView() !== 'theme') return;
   const nowMs = Date.now();
   if (nowMs - lastThemeAutoPushAt < THEME_AUTO_PUSH_MS) return;
   void refreshTheme();
 }
 
 function openTheme() {
-  themeWindow.open({
-    preloadPath: PRELOAD,
-    rendererDir: RENDERER_DIR,
-    push: () => {
-      if (lastThemePayload) themeWindow.push(lastThemePayload);
-      else void refreshTheme();
-    },
-  });
+  openSector('theme');
   // 板块涨幅还没就绪：后台补一轮板块，回来后 autoPushTheme 会推给开着的窗口。
   if (!sectorHasBoardRanks() && sector) {
     void sector.poll({ force: true }).catch(() => {});
@@ -1052,6 +1137,75 @@ function openHotpool(tab) {
     tab,
     push: () => pushHotpool(),
   });
+}
+
+// ---------------------------------------------------------------- AI 汇总
+function aiLogger(level, message) {
+  if (level === 'warn') console.warn(`[ai] ${message}`);
+  else console.log(`[ai] ${message}`);
+}
+
+/** 组装给模型的最小上下文：只读现成快照，绝不在这里触发新抓取。 */
+function buildAiSnapshot() {
+  return aiContext.buildContext({
+    feedPayload: feedEngine ? feedEngine.payload(200) : null,
+    // 传全量板块行：ai-context 自己会降到涨 10 / 跌 5，但 conceptAmounts 需要按名回查
+    // 任意被提到的概念（概念榜有 700+ 行，200 截断了电子鼻 / 空心杯电机这类）。
+    sectorPayload: sector ? sector.payload(0) : null,
+    themePayload: lastThemePayload,
+    hotPayload: hotpool ? hotpool.payload() : null,
+    quotesPayload: lastPayload,
+    codes: config && config.codes,
+  });
+}
+
+/** 龙虎榜/题材里的纯数字代码要补市场前缀才能在本地代码表里查到。 */
+function isValidAiCode(code) {
+  if (!code) return false;
+  const key = String(code).trim();
+  if (codetable.lookup([key]).size) return true;
+  if (/^\d{6}$/.test(key)) {
+    for (const prefix of ['sh', 'sz', 'bj']) {
+      if (codetable.lookup([`${prefix}${key}`]).size) return true;
+    }
+  }
+  return false;
+}
+
+function pushAiStatus() {
+  if (!aiService) return;
+  aiWindow.push({ type: 'status', status: aiService.status() });
+}
+
+/** 统一入口：无论手动按钮还是「打开时自动生成」，结果都推给窗口。 */
+async function runAiSummary(opts) {
+  if (!aiService) return null;
+  // 题材排行不会在启动时自动算；生成汇总前补一次，否则上下文里 themes 永远为空。
+  // 必须提前到 summary() 之前：ai.js 单飞锁住后不能再改快照。失败也不阻断汇总，
+  // buildAiSnapshot 的 notes 会如实带上「题材快照不可用」。
+  if (!lastThemePayload || lastThemePayload.ok === false) {
+    try {
+      await computeTheme({});
+    } catch (e) {
+      const msg = e && e.message ? e.message : String(e);
+      aiLogger('warn', `题材快照预热失败：${msg}`);
+    }
+  }
+  const result = await aiService.summary(opts || {});
+  aiWindow.push({ type: 'result', result });
+  return result;
+}
+
+function openAi() {
+  aiWindow.open({
+    preloadPath: PRELOAD,
+    rendererDir: RENDERER_DIR,
+    push: () => pushAiStatus(),
+  });
+  // 自动生成是显式开关：打开窗口时补一份，绝不跟 2 秒行情循环耦合。
+  if (config && config.ai && config.ai.auto && aiService) {
+    void runAiSummary().catch(() => {});
+  }
 }
 
 // ---------------------------------------------------------------- 管理窗口
@@ -1119,7 +1273,9 @@ function ipcInit() {
     openSector();
     return true;
   });
-  // 端侧题材排行：列表 / 立即重算 / 打开窗口。
+  // 渲染层切视图时上报；主进程只在题材视图可见时做低频补推。
+  ipcMain.on('sector:tab', (_event, view) => sectorWindow.setView(view));
+  // 端侧题材排行：列表 / 立即重算 / 打开窗口（与板块共用一个窗口）。
   ipcMain.handle('theme:list', async (_event, opts) => {
     if (!themeRanker) return null;
     const payload = await computeTheme(opts || {});
@@ -1177,6 +1333,25 @@ function ipcInit() {
     openHotpool('sentiment');
     return true;
   });
+  // AI 汇总：返回值里永远不含 API Key，只回「是否配置 / 存储方式」。
+  ipcMain.handle('ai:status', () => (aiService ? aiService.status() : null));
+  ipcMain.handle('ai:test', (_event, opts) => (aiService ? aiService.testConnection(opts || {}) : null));
+  ipcMain.handle('ai:models', (_event, opts) => (aiService ? aiService.listModels(opts || {}) : null));
+  ipcMain.handle('ai:chat', async (_event, opts) => {
+    if (!aiService) return null;
+    const result = await aiService.chat(opts || {});
+    aiWindow.push({ type: 'chat', result });
+    return result;
+  });
+  ipcMain.handle('ai:chatHistory', () => (aiService ? aiService.chatHistory() : null));
+  ipcMain.handle('ai:chatClear', () => (aiService ? aiService.chatClear() : null));
+  ipcMain.handle('ai:summary', async (_event, opts) => runAiSummary(opts || {}));
+  ipcMain.handle('ai:cancel', () => (aiService ? aiService.cancel() : { ok: false }));
+  ipcMain.handle('ai:setKey', (_event, key) => (aiService ? aiService.setApiKey(key) : { ok: false }));
+  ipcMain.handle('ai:open', () => {
+    openAi();
+    return true;
+  });
   ipcMain.handle('manage:open', () => {
     openManage(true);
     return true;
@@ -1231,7 +1406,7 @@ function ipcInit() {
       hotpool: hotpool ? hotpool.status() : null,
       theme: {
         ready: Boolean(themeRanker),
-        windowOpen: Boolean(themeWindow.getWindow()),
+        windowOpen: Boolean(sectorWindow.getWindow()) && sectorWindow.getView() === 'theme',
         cache: themeRanker ? themeRanker.cacheStatus() : null,
         last: lastThemePayload
           ? {

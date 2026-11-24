@@ -16,6 +16,9 @@
  *
  * ⚠️ 缺失一律 null：全部候选日都失败 → 抛错；全部候选日都干净为空 → 返回
  *    { ok:true, date:null, rows:[] }（长假/休市），两者在 `reason` 里区分。
+ *
+ * 每行还会通过 billboard-seats.js 接上 buySeats / sellSeats（买卖前 5 席位），
+ * 抓取状态在 seatStatus；拿不到就是空数组，绝不编。
  */
 
 const { join } = require('node:path');
@@ -23,6 +26,7 @@ const { join } = require('node:path');
 const { resolveCacheDir, readJsonFile, atomicWriteJson } = require('./hotpool-cache.js');
 const { recentDays } = require('./hotpool-dates.js');
 const { num, createRateLimiter, EM_UT } = require('./hotpool-push2ex.js');
+const { getSeatBoards, attachSeats } = require('./billboard-seats.js');
 
 const BB_HOST = 'datacenter-web.eastmoney.com';
 const BB_PATH = '/api/data/v1/get';
@@ -190,6 +194,40 @@ function saveBillboard(cacheDir, value) {
 }
 
 /**
+ * 给汇总行接上买卖席位明细。席位抓取失败不能影响龙虎榜主表：
+ * 行里留空数组，seatStatus 里写清楚，由 UI 显示「席位明细未取到」。
+ */
+async function withSeats(result, opts, rawDate) {
+  if (!result) return result;
+  const dateKey = String(rawDate == null ? '' : rawDate).replace(/\D/g, '').slice(0, 8);
+  if (!result.ok || !dateKey || !Array.isArray(result.rows) || !result.rows.length) {
+    result.seatStatus = { ok: false, reason: 'no-rows', error: null };
+    return result;
+  }
+  try {
+    const seats = await getSeatBoards({
+      cacheDir: resolveCacheDir(opts.cacheDir),
+      date: dateKey,
+      rows: result.rows,
+      limiter: opts.limiter || defaultLimiter(),
+      timeoutMs: opts.timeoutMs,
+      force: opts.force === true,
+      now: opts.now || new Date(),
+    });
+    attachSeats(result.rows, seats, dateKey);
+    result.seatStatus = {
+      ok: Boolean(seats.ok),
+      fromCache: Boolean(seats.fromCache),
+      stale: Boolean(seats.stale),
+      error: seats.error || null,
+    };
+  } catch (e) {
+    result.seatStatus = { ok: false, error: e && e.message ? e.message : String(e) };
+  }
+  return result;
+}
+
+/**
  * 读龙虎榜（带缓存）。
  *
  * ⚠️ 缓存里存的是**上一个已发布交易日**的数据，所以返回值里永远有
@@ -211,7 +249,7 @@ async function getBillboard(opts = {}) {
     Number.isFinite(Number(cached.value.fetchedAt)) &&
     now.getTime() - Number(cached.value.fetchedAt) < ttl;
   if (!force && cacheFresh) {
-    return {
+    return withSeats({
       ok: true,
       billboardDate: cached.value.billboardDate || null,
       rows: cached.value.rows,
@@ -221,7 +259,7 @@ async function getBillboard(opts = {}) {
       reason: cached.value.reason || null,
       error: null,
       errors: {},
-    };
+    }, opts, cached.value.billboardDate);
   }
 
   const res = await fetchBillboard(recentDays(8, now), { limiter: opts.limiter, timeoutMs: opts.timeoutMs });
@@ -237,7 +275,7 @@ async function getBillboard(opts = {}) {
       reason: res.reason,
     };
     saveBillboard(cacheDir, value);
-    return {
+    return withSeats({
       ok: true,
       billboardDate: res.date,
       rows: res.rows,
@@ -247,12 +285,12 @@ async function getBillboard(opts = {}) {
       reason: res.reason,
       error: null,
       errors: {},
-    };
+    }, opts, res.date);
   }
 
   // 抓不到 → 回落陈旧缓存并标 stale；连缓存都没有才 ok:false。
   if (cached.ok && cached.value) {
-    return {
+    return withSeats({
       ok: true,
       billboardDate: cached.value.billboardDate || null,
       rows: cached.value.rows,
@@ -262,7 +300,7 @@ async function getBillboard(opts = {}) {
       reason: cached.value.reason || null,
       error: res.error || 'fetch failed',
       errors: { billboard: res.error || 'fetch failed' },
-    };
+    }, opts, cached.value.billboardDate);
   }
   return {
     ok: false,

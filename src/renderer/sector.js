@@ -821,5 +821,42 @@ const OVERSCAN = 8;
     window.nrDesktop.onSector(onSectorPayload);
   }
 
+  // ---------------------------------------------------------------------
+  // 顶层视图：板块 / 题材共用这个窗口（托盘两个入口只切视图，不再开新窗）
+  // ---------------------------------------------------------------------
+  const viewTabsEl = document.getElementById('viewTabs');
+  const sectorViewEl = document.getElementById('sectorView');
+  const themeViewEl = document.getElementById('themeView');
+
+  function setView(view) {
+    const next = view === 'theme' ? 'theme' : 'sector';
+    if (sectorViewEl) sectorViewEl.hidden = next !== 'sector';
+    if (themeViewEl) themeViewEl.hidden = next !== 'theme';
+    if (viewTabsEl) {
+      for (const btn of viewTabsEl.querySelectorAll('.view-tab')) {
+        const on = btn.dataset.view === next;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    // 上报给主进程：只有题材视图可见时才做低频补推，板块视图不白算行情。
+    if (window.nrDesktop && typeof window.nrDesktop.sectorTab === 'function') {
+      window.nrDesktop.sectorTab(next);
+    }
+  }
+
+  if (viewTabsEl) {
+    viewTabsEl.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.view-tab');
+      if (btn) setView(btn.dataset.view);
+    });
+  }
+
+  if (window.nrDesktop && typeof window.nrDesktop.onSectorSwitch === 'function') {
+    window.nrDesktop.onSectorSwitch((payload) => setView(payload && payload.view));
+  }
+
+  setView('sector');
+
   load(false);
 })();

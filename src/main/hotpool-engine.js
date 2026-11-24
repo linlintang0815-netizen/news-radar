@@ -23,6 +23,7 @@ const { getBillboard } = require('./billboard');
 const { getPool, hotMetaMap } = require('./hotpool-pool');
 const { getSentiment } = require('./sentiment');
 const { shouldFetchPool, POOL_PROBE_INTERVAL_MS } = require('./market-hours');
+const { sameDay, poolTargetDate } = require('./hotpool-dates');
 
 /** 轮询间隔：5 分钟（与 sector-engine 的 refreshIntervalMs 一致）。 */
 const DEFAULT_REFRESH_MS = 5 * 60 * 1000;
@@ -57,6 +58,24 @@ function createHotpoolEngine(options = {}) {
   }
 
   /**
+   * 时段门控不能只看 getPool 抛没抛异常：涨停池 / 行情报价发布延迟时，
+   * getPool 会正常返回，但 qdate / limitUpDate 还停在上一交易日，
+   * stale 仍是 false —— 收盘后 shouldFetchPool 就会彻底停掉重试。
+   * 这里按数据日期本身判断「未对齐」，让盘后低频补刷继续跑。
+   * 龙虎榜是 T+1，日期天然比今天早一天，不参与判据。
+   */
+  function poolNotAligned() {
+    const pool = state.pool;
+    if (!pool) return false;
+    const target = poolTargetDate(now());
+    return (
+      !sameDay(pool.poolDate, target) ||
+      !sameDay(pool.limitUpDate, target) ||
+      !sameDay(pool.qdate, target)
+    );
+  }
+
+  /**
    * 抓一轮。force=true 跳过时段门控（用户点刷新 / 窗口首次要数）。
    * 返回 { ok, code?, error?, payload }。
    */
@@ -66,7 +85,7 @@ function createHotpoolEngine(options = {}) {
     if (!force) {
       const gate = shouldFetchPool(now(), {
         poolAgeMs: poolAgeMs(),
-        stale: Boolean(state.poolResult && state.poolResult.stale),
+        stale: Boolean((state.poolResult && state.poolResult.stale) || poolNotAligned()),
         probeMs: POOL_PROBE_INTERVAL_MS,
       });
       if (!gate) return { ok: false, code: 'SKIPPED', payload: payload() };
@@ -144,7 +163,7 @@ function createHotpoolEngine(options = {}) {
       billboardDate: bb ? bb.billboardDate : null,
       qdate: pool ? pool.qdate : null,
       fromCache: Boolean(pr.fromCache),
-      stale: Boolean((pr && pr.stale) || (bb && bb.stale) || (st && st.stale)),
+      stale: Boolean((pr && pr.stale) || (bb && bb.stale) || (st && st.stale) || poolNotAligned()),
       degraded: Boolean(pool && pool.degraded),
       errors: (pr && pr.errors) || {},
       counts: pool ? pool.counts : null,

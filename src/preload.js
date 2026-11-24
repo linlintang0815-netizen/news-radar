@@ -59,6 +59,14 @@ const api = {
     ipcRenderer.on('sector', handler);
     return () => ipcRenderer.removeListener('sector', handler);
   },
+  /** 主进程让板块窗口切到 sector / theme 视图（两个菜单入口共用同一窗口） */
+  onSectorSwitch: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('sector:switch', handler);
+    return () => ipcRenderer.removeListener('sector:switch', handler);
+  },
+  /** 渲染层上报当前视图；主进程只在题材视图可见时做低频补推 */
+  sectorTab: (view) => ipcRenderer.send('sector:tab', view),
   /** 取一次题材排行快照：{ ok, rows, stats, at, ... } */
   themeList: (opts) => ipcRenderer.invoke('theme:list', opts || {}),
   /** 立刻重算一轮题材排行（含行情），返回新快照 */
@@ -96,7 +104,46 @@ const api = {
     ipcRenderer.on('hotpool:switch', handler);
     return () => ipcRenderer.removeListener('hotpool:switch', handler);
   },
+  /** AI 汇总：状态里只有「是否配置 Key」，绝不包含 Key 本身 */
+  aiStatus: () => ipcRenderer.invoke('ai:status'),
+  /** 用最小请求验证 baseURL + Key + model；overrides 允许测试未保存的输入 */
+  aiTest: (opts) => ipcRenderer.invoke('ai:test', opts || {}),
+  /** 拉取可用模型 id 列表（GET /models） */
+  aiModels: (opts) => ipcRenderer.invoke('ai:models', opts || {}),
+  /** 多轮会话：发一条消息 / 读取历史 / 清空 */
+  aiChat: (opts) => ipcRenderer.invoke('ai:chat', opts || {}),
+  aiChatHistory: () => ipcRenderer.invoke('ai:chatHistory'),
+  aiChatClear: () => ipcRenderer.invoke('ai:chatClear'),
+  aiSummary: (opts) => ipcRenderer.invoke('ai:summary', opts || {}),
+  aiCancel: () => ipcRenderer.invoke('ai:cancel'),
+  /** 写入 userData/secrets.json（safeStorage 加密可用时加密），不回显 Key */
+  aiSetKey: (key) => ipcRenderer.invoke('ai:setKey', key),
+  aiOpen: () => ipcRenderer.invoke('ai:open'),
+  /** 主进程推送进度 / 结果 / 配置状态：{ type, ... } */
+  onAi: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('ai', handler);
+    return () => ipcRenderer.removeListener('ai', handler);
+  },
 };
+
+/* ------------------------------------------------------------------ 配色
+ * palette.css 是所有窗口共用的浅色令牌；切换只改 <html data-theme>。
+ * 直接在这里订阅 config，而不是让每个渲染器各自接线 —— 快讯 / 板块·题材 /
+ * 热点池这几个窗口本来就不需要读配置，但仍要跟着换色。
+ */
+const THEME_NAMES = ['blue', 'green', 'orange', 'purple'];
+
+function applyTheme(config) {
+  const theme = THEME_NAMES.indexOf(config && config.theme) >= 0 ? config.theme : 'blue';
+  const root = typeof document !== 'undefined' ? document.documentElement : null;
+  if (root && root.getAttribute('data-theme') !== theme) {
+    root.setAttribute('data-theme', theme);
+  }
+}
+
+ipcRenderer.on('config', (_event, config) => applyTheme(config));
+ipcRenderer.invoke('config:get').then(applyTheme).catch(() => applyTheme(null));
 
 // 仅暴露白名单方法，避免渲染进程拿到 ipcRenderer 全量能力
 contextBridge.exposeInMainWorld('nrDesktop', api);

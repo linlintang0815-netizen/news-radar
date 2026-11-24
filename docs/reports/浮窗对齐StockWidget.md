@@ -1,7 +1,7 @@
 # 置顶浮窗对齐 StockWidget —— 实施报告
 
-时间：2026-11-24　仓库：`D:\deepseek\stock-radar-desktop`
-依据：`D:\deepseek\_spec\float-stockwidget-parity.md` + `_stockwidget_src\stockwidget\core\quote_presentation.py`（443 行）/ `view_options.py`。
+时间：2026-11-24　仓库：`stock-radar-desktop`
+依据：`_spec/float-stockwidget-parity.md` + `_stockwidget_src\stockwidget\core\quote_presentation.py`（443 行）/ `view_options.py`。
 
 ---
 
@@ -76,7 +76,7 @@
 隔离配置（`_shots/float/config-{default,wide}.json`，`NR_CONFIG_PATH`），12 只样本：
 `sh000001 sz399001 bj899050 sh600519 sz300750 sh600000 sz000001 hk00700 usaapl sh510300 sh601398 sz000002`。
 
-产物目录 `D:\deepseek\stock-radar-desktop\_shots\float\`（gitignore 已含 `_shots/`）：
+产物目录 `_shots/float/`（gitignore 已含 `_shots/`）：
 PNG 截图、`*.json`（`__nrFloatSnapshot()`）、`*.ascii.txt`（灰度+彩色）、`*.table.txt`（DOM 状态渲染的等宽表）、`allrows-wide.txt`、`manage-ui.png`。
 
 ### 4.1 三张要求的 ASCII 图

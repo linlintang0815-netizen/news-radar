@@ -122,12 +122,29 @@ function formatPercent(value) {
   return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 }
 
-function timeOf(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+/**
+ * 行情时间：dataAt 是上游返回的行情时间，at 只是拉取时刻。
+ * 同一天只显示 HH:MM:SS；跨天带日期前缀，避免把上一交易日的收盘价看成刚更新。
+ * 跨年补上年份，同年的旧日期用 MM-DD 省浮窗宽度。
+ */
+function quoteTimeOf(payload) {
+  const raw = payload && (payload.dataAt || payload.at);
+  if (!raw) return '—';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return '—';
   const p = (v) => String(v).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const time = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const today = new Date();
+  const sameDay =
+    d.getFullYear() === today.getFullYear() &&
+    d.getMonth() === today.getMonth() &&
+    d.getDate() === today.getDate();
+  if (sameDay) return time;
+  const date =
+    d.getFullYear() === today.getFullYear()
+      ? `${p(d.getMonth() + 1)}-${p(d.getDate())}`
+      : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${date} ${time}`;
 }
 
 function activeColumns() {
@@ -712,7 +729,7 @@ function render() {
   const watchTotal = (config.codes || []).length;
   setText(
     metaEl,
-    `${sourceText} · ${payload.at ? timeOf(payload.at) : '—'} · ${
+    `${sourceText} · ${quoteTimeOf(payload)} · ${
       shown === watchTotal ? `${shown} 只` : `显示 ${shown}/${watchTotal} 只`
     }`,
   );

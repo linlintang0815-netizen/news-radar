@@ -3,6 +3,7 @@
 /* 管理窗口：搜索代码表 + 添加 / 删除自选。搜索在主进程完成（零依赖打分）。 */
 
 const input = document.getElementById('q');
+const resultPane = document.getElementById('results');
 const resultList = document.getElementById('resultList');
 const resultCount = document.getElementById('resultCount');
 const watchList = document.getElementById('watchList');
@@ -16,6 +17,7 @@ const floatPageIntervalInput = document.getElementById('float-page-interval');
 const settingBoxes = Array.from(document.querySelectorAll('#settings input[data-setting]'));
 const bgInputs = Array.from(document.querySelectorAll('#settings input[data-bg]'));
 const fontSizeSelect = document.getElementById('font-size');
+const themeSelect = document.getElementById('theme-select');
 
 /* 与 app.js 保持同一份指标表（两个渲染进程各自独立，无法共享模块）。
  * profit（浮盈）与 kline（迷你图）本轮未做。 */
@@ -85,9 +87,11 @@ function makeItem(record, options) {
   const nm = document.createElement('div');
   nm.className = 'nm';
   nm.textContent = record.name || record.key;
+  // 完整信息放 tooltip；行内只显示代码，保证名称不会被挤成两行。
+  nm.title = `${record.name || record.key} · ${marketTag(record.market)} ${record.code} · ${record.type || ''}`;
   const sub = document.createElement('div');
   sub.className = 'sub';
-  sub.textContent = `${marketTag(record.market)} ${record.code} · ${record.type || ''}`;
+  sub.textContent = record.code || '';
   main.appendChild(nm);
   main.appendChild(sub);
 
@@ -132,6 +136,11 @@ function makeItem(record, options) {
     });
   }
   return item;
+}
+
+/* 搜索结果是浮层：只在真正搜的时候浮出，别一直占着自选列表的位置。 */
+function setResultsOpen(open) {
+  if (resultPane) resultPane.classList.toggle('show', Boolean(open));
 }
 
 function renderResults() {
@@ -184,7 +193,7 @@ function renderWatch() {
   if (!codes.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-block';
-    empty.textContent = '还没有自选，从左侧搜索并添加';
+    empty.textContent = '还没有自选，在上方搜索框添加';
     watchList.appendChild(empty);
     return;
   }
@@ -322,6 +331,7 @@ function renderSettings() {
     box.checked = Boolean(cfg[box.dataset.setting]);
   }
   if (fontSizeSelect) fontSizeSelect.value = String(cfg.fontSize || 12);
+  if (themeSelect) themeSelect.value = cfg.theme || 'blue';
   if (floatMaxRowsInput) {
     floatMaxRowsInput.value = String(cfg.floatMaxRows == null ? 3 : cfg.floatMaxRows);
   }
@@ -353,6 +363,18 @@ function bindAppearanceSettings() {
     fontSizeSelect.addEventListener('change', () => {
       window.nrDesktop
         .setConfig({ fontSize: Number(fontSizeSelect.value) })
+        .then((config) => {
+          state.config = config || state.config;
+          renderSettings();
+        })
+        .catch(() => {});
+    });
+  }
+
+  if (themeSelect) {
+    themeSelect.addEventListener('change', () => {
+      window.nrDesktop
+        .setConfig({ theme: themeSelect.value })
         .then((config) => {
           state.config = config || state.config;
           renderSettings();
@@ -479,6 +501,7 @@ function removeCode(key) {
 
 function runSearch(query) {
   const text = String(query == null ? '' : query).trim();
+  setResultsOpen(Boolean(text));
   return window.nrDesktop
     .searchCodes(text, 80)
     .then((result) => {
@@ -506,7 +529,15 @@ function bind() {
     if (event.key === 'Enter') {
       if (state.debounce) clearTimeout(state.debounce);
       runSearch(input.value);
+    } else if (event.key === 'Escape') {
+      setResultsOpen(false);
+      input.blur();
     }
+  });
+  // 点搜索框和浮层以外的地方收起结果（浮层本身保留，方便连续添加多只）
+  document.addEventListener('click', (event) => {
+    const wrap = input.parentElement;
+    if (wrap && !wrap.contains(event.target)) setResultsOpen(false);
   });
 
   window.nrDesktop.onConfig((config) => {

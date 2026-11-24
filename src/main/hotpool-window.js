@@ -41,7 +41,7 @@ function open(deps = {}) {
     autoHideMenuBar: true,
     minimizable: false,
     maximizable: false,
-    backgroundColor: '#0d1117',
+    backgroundColor: '#f5f8fd',
     webPreferences: {
       preload: deps.preloadPath || DEFAULT_PRELOAD,
       contextIsolation: true,

@@ -7,6 +7,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
     />
     <title>管理自选 - 选股王桌面版</title>
+    <link rel="stylesheet" href="palette.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -16,57 +17,85 @@
         <span class="hint">支持代码 / 名称 / 拼音首字母，例如 600000、浦发、pfyh</span>
       </header>
 
-      <input id="q" type="text" placeholder="搜索代码或名称…" autocomplete="off" spellcheck="false" />
-
-      <div id="settings">
-        <span class="set-title">浮窗显示列（勾选 + 顺序）</span>
-        <div id="col-list"></div>
-
-        <span class="set-title">浮窗行数</span>
-        <label class="chk"
-          >最多 <input id="float-max-rows" class="set-num" type="number" min="0" max="20" /> 行<span
-            class="set-note"
-            >（0 = 全显示并滚动）</span
-          ></label
-        >
-
-        <span class="set-title">翻页</span>
-        <select id="float-paging">
-          <option value="first">不翻页（只看第一屏）</option>
-          <option value="manual">手动翻页</option>
-          <option value="auto">自动翻页</option>
-        </select>
-        <label class="chk"
-          >间隔 <input id="float-page-interval" class="set-num" type="number" min="1" max="60" /> 秒</label
-        >
-
-        <span class="set-title">显示</span>
-        <label class="chk"><input type="checkbox" data-setting="marketTag" />市场标签</label>
-        <label class="chk"><input type="checkbox" data-setting="unicolor" />统一颜色</label>
-        <label class="chk"><input type="checkbox" data-setting="grid" />网格线</label>
-
-        <span class="set-title">字号</span>
-        <select id="font-size">
-          <option value="10">10px</option>
-          <option value="11">11px</option>
-          <option value="12">12px</option>
-          <option value="13">13px</option>
-        </select>
-
-        <span class="set-title">面板底色</span>
-        <span class="bg-group">
-          <label class="chk">R <input type="number" data-bg="r" min="0" max="255" /></label>
-          <label class="chk">G <input type="number" data-bg="g" min="0" max="255" /></label>
-          <label class="chk">B <input type="number" data-bg="b" min="0" max="255" /></label>
-          <label class="chk">A <input type="number" data-bg="a" min="1" max="255" /></label>
-        </span>
-      </div>
-
-      <div id="panes">
-        <section class="pane" id="results">
+      <div class="search-wrap">
+        <input id="q" type="text" placeholder="搜索代码或名称…" autocomplete="off" spellcheck="false" />
+        <!-- 搜索结果是浮在内容之上的下拉面板，不占管理窗口的固定版面 -->
+        <section class="pane floating" id="results" aria-label="搜索结果">
           <h2>搜索结果 <span id="resultCount"></span></h2>
           <div class="body" id="resultList"></div>
         </section>
+      </div>
+
+      <details id="settings">
+        <summary>外观设置 <span class="set-note">（点此展开）</span></summary>
+        <div class="settings-grid">
+          <div class="field">
+            <span class="field-label">配色</span>
+            <select id="theme-select">
+              <option value="blue">浅色 · 蓝</option>
+              <option value="green">浅色 · 绿</option>
+              <option value="orange">浅色 · 橙</option>
+              <option value="purple">浅色 · 紫</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label">字号</span>
+            <select id="font-size">
+              <option value="10">10px</option>
+              <option value="11">11px</option>
+              <option value="12">12px</option>
+              <option value="13">13px</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label">浮窗行数</span>
+            <label class="chk"
+              >最多 <input id="float-max-rows" class="set-num" type="number" min="0" max="20" /> 行<span
+                class="set-note"
+                >（0 = 全显示并滚动）</span
+              ></label
+            >
+          </div>
+
+          <div class="field">
+            <span class="field-label">显示</span>
+            <label class="chk"><input type="checkbox" data-setting="marketTag" />市场标签</label>
+            <label class="chk"><input type="checkbox" data-setting="unicolor" />统一颜色</label>
+            <label class="chk"><input type="checkbox" data-setting="grid" />网格线</label>
+          </div>
+
+          <div class="field field-wide">
+            <span class="field-label">翻页</span>
+            <select id="float-paging">
+              <option value="first">不翻页（只看第一屏）</option>
+              <option value="manual">手动翻页</option>
+              <option value="auto">自动翻页</option>
+            </select>
+            <label class="chk"
+              >间隔 <input id="float-page-interval" class="set-num" type="number" min="1" max="60" /> 秒</label
+            >
+          </div>
+
+          <div class="field field-wide">
+            <span class="field-label">面板底色</span>
+            <span class="bg-group">
+              <label class="chk">R <input type="number" data-bg="r" min="0" max="255" /></label>
+              <label class="chk">G <input type="number" data-bg="g" min="0" max="255" /></label>
+              <label class="chk">B <input type="number" data-bg="b" min="0" max="255" /></label>
+              <label class="chk">A <input type="number" data-bg="a" min="1" max="255" /></label>
+            </span>
+          </div>
+
+          <div class="field field-wide field-cols">
+            <span class="field-label">浮窗显示列</span>
+            <div id="col-list"></div>
+          </div>
+        </div>
+      </details>
+
+      <div id="panes">
         <section class="pane" id="watchpane">
           <h2>
             <span class="pane-title">我的自选</span>

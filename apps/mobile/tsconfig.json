@@ -1,0 +1,8 @@
+{
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "strict": false
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "index.js"]
+}

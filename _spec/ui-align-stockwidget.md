@@ -1,6 +1,6 @@
 # 桌面端浮窗 UI 对齐 StockWidget —— 设计规范
 
-来源：`D:\deepseek\_stockwidget_src`（https://github.com/sbr0574/StockWidget，Apache-2.0，PySide6）。
+来源：`_stockwidget_src`（https://github.com/sbr0574/StockWidget，Apache-2.0，PySide6）。
 下文所有数值都是从它的源码里逐行读出来的，不是猜的。**照抄这些数值，不要自己发明。**
 
 ---
@@ -110,14 +110,14 @@ ASCII 读图（788×419 → 100 列）：名称占 0–16，**17–47 全空**�
 - **禁止改 `src/main/quotes*.js`**（数据层已稳定），只动 `src/renderer/**`（`index.html`/`app.js`/`styles.css`，必要时 `manage.html`/`manage.js`）与 `src/main/config-store.js` 的**配置 schema 默认值**。
 - **禁止 `git add -A`**；只 add `desktop/` 与 `docs/agent-handoff/`。
 - **禁止 `git stash` / `git checkout --` / `git reset` / `git clean`**（会冲掉别人在飞的文件）。
-- 服务器 `/opt/news-radar/desktop/` 是 canonical 落点，**必须在服务器上提交**；本机 `D:\deepseek\nr-desktop\` 是构建/截图场。
+- 服务器 `/opt/news-radar/desktop/` 是 canonical 落点，**必须在服务器上提交**；本机工作区是构建/截图场。
 - 构建：`corepack pnpm build`（若走 Electron 则 `npm run build`）；electron 镜像用 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
 
 ---
 
 ## 6. 验收（必须贴证据）
 
-1. **截图 6 张**，存 `D:\deepseek\nr-desktop\_shots\`，文件名：
+1. **截图 6 张**，存 `_shots/`，文件名：
    - `ui-01-floating.png` 浮窗静止态（有行情）
    - `ui-02-hover.png` 顶栏 hover 淡入
    - `ui-03-opacity50.png` 透明度 50%（**必须用 `scripts/screen-grab.ps1` 真实抓屏**，`win.capturePage()` 不反映 `setOpacity`）

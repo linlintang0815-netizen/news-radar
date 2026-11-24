@@ -16,11 +16,18 @@
  *     stats, skippedThemes, rows[], errors[] }
  *   每个 row：{ id, name, count, stockCount, pricedCount, displayedCount,
  *              avgPct, topAvgPct, boards[], expandSkipped, top[20],
- *              boardId, boardName, boardPct, boardConstituentCount, boardMatch }
- *   board* 由注入的 boardPctOf / findBoardByName 决定（与手机端同一套语义）：
- *     ① boards 里取 coverage 最高的板块 → boardMatch 'coverage'；
- *     ② 否则按 name.split('·').pop() 走 findBoardByName（exact/affix）；
- *     ③ 都不中 → boardMatch 'miss'，boardPct null。
+ *              boardId, boardName, boardPct, boardConstituentCount, boardMatch,
+ *              boardAnchor }   // 'name'（同名板块）| 'pool'（扩池 source）| 'none'
+ *   board* 由注入的 boardPctOf / findBoardByName 决定：
+ *     ① 题材名分段 / keys 在全量板块索引里同名命中（exact；或长度 ≥3 的强 affix）
+ *        → boardMatch 'exact'/'affix'，boardAnchor 'name'，**优先**；
+ *     ② 否则才退回扩池 source 里 coverage 最高的板块 → 'coverage' / 'pool'；
+ *     ③ 都不中 → 'miss'，boardPct null。
+ *   为什么把「名字命中」提到 coverage 前：扩池 minPurity=0.02 会滤掉 316 只的
+ *   「商业航天」概念板块，只剩 9 只的「航天装备Ⅱ」行业板块；拿后者 +2.99%
+ *   （单只电科蓝天 +5.81% 拉动）给整个题材排名，会把航天顶到第一，和用户看到的
+ *   真实概念板块 +0.60% 对不上。锚定板块要回答「这个题材对应的板块涨了多少」，
+ *   不是「扩池时碰巧共现最多的板块涨了多少」。
  *   没有注入时 boardPct 全为 null，排序自动退回 avgPct（探针口径不变）。
  *
  * 三条硬规则：
@@ -136,12 +143,52 @@ function createThemeRanker(options = {}) {
   }
 
   /**
-   * 锚定一个题材对应的板块。优先级与手机端一致：
-   *   ① boards 里 coverage 最高的那个（没 boards 就跳过）；
-   *   ② name.split('·').pop() 交 findBoardByName（exact/affix）；
+   * 用题材名分段（'/'、'·'）+ keys 去**全量板块索引**找同名板块。
+   * exact + concept 最优；exact + industry 次之；长度 ≥3 的强 affix 再其次。
+   * 短词（如「航天」）只做 exact，不做前后缀，避免把任意含该字的板块都当锚点。
+   */
+  function namedBoard(theme) {
+    if (!findBoardByName) return null;
+    const names = [];
+    for (const seg of String((theme && theme.name) || '').split(/[／/·]/)) names.push(seg.trim());
+    for (const key of (theme && theme.keys) || []) names.push(String(key).trim());
+    let best = null;
+    for (const key of names) {
+      if (!key) continue;
+      let hit = null;
+      try { hit = findBoardByName(key); } catch { hit = null; }
+      if (!hit || hit.boardId == null || hit.boardId === '') continue;
+      const exact = hit.match === 'exact';
+      const concept = String(hit.kind || '').toLowerCase() === 'concept';
+      if (!exact && key.length < 3) continue;
+      const score = (exact ? 100 : 40) + (concept ? 10 : 0) + Math.min(key.length, 8);
+      if (!best || score > best.score) best = { hit, exact, score };
+      if (exact && concept) break;
+    }
+    return best;
+  }
+
+  /**
+   * 锚定一个题材对应的板块：
+   *   ① 题材名 / keys 同名命中（exact / 强 affix）→ 用它；
+   *   ② 否则 boards 里 coverage 最高的那个（没 boards 就跳过）；
    *   ③ 都不中 → miss，boardPct null。
    */
   function resolveBoard(theme, sources) {
+    const named = namedBoard(theme);
+    if (named) {
+      const direct = Number(named.hit.changePct);
+      return {
+        boardId: named.hit.boardId,
+        boardName: named.hit.boardName ?? null,
+        boardPct: Number.isFinite(direct) ? direct : pctOfBoard(named.hit.boardId),
+        boardConstituentCount: Number.isFinite(Number(named.hit.constituentCount))
+          ? Number(named.hit.constituentCount)
+          : null,
+        boardMatch: named.exact ? 'exact' : 'affix',
+        boardAnchor: 'name',
+      };
+    }
     if (Array.isArray(sources) && sources.length) {
       let best = null;
       for (const b of sources) {
@@ -155,6 +202,7 @@ function createThemeRanker(options = {}) {
           boardPct: pctOfBoard(best.boardId),
           boardConstituentCount: Number.isFinite(Number(best.size)) ? Number(best.size) : null,
           boardMatch: 'coverage',
+          boardAnchor: 'pool',
         };
       }
     }
@@ -173,6 +221,7 @@ function createThemeRanker(options = {}) {
             ? Number(hit.constituentCount)
             : null,
           boardMatch: match,
+          boardAnchor: 'name',
         };
       }
     }
@@ -182,6 +231,7 @@ function createThemeRanker(options = {}) {
       boardPct: null,
       boardConstituentCount: null,
       boardMatch: 'miss',
+      boardAnchor: 'none',
     };
   }
 
@@ -483,6 +533,7 @@ function createThemeRanker(options = {}) {
         boardPct: board.boardPct,
         boardConstituentCount: board.boardConstituentCount,
         boardMatch: board.boardMatch,
+        boardAnchor: board.boardAnchor,
         top,
       };
       if (includePool) row.pool = stocks;

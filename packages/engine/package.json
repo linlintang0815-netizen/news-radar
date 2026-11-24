@@ -1,0 +1,29 @@
+{
+  "name": "news-radar-engine",
+  "version": "0.1.0",
+  "description": "A股快讯/行情/板块/热点池端侧数据引擎——无后端、无运行时依赖，供 Electron、CLI 与 React Native 共用",
+  "main": "index.js",
+  "bin": {
+    "news-radar": "bin/cli.js"
+  },
+  "files": [
+    "index.js",
+    "lib/**/*.js",
+    "resources/codetable/*.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "a-share",
+    "stock",
+    "news-radar",
+    "electron",
+    "react-native"
+  ],
+  "scripts": {
+    "test": "node test/smoke.cjs"
+  }
+}

@@ -165,7 +165,12 @@ async function fetchTencent(entries, options = {}) {
         text = null;
       }
     }
-    if (!text) continue;
+    if (!text) {
+      // 整批请求失败也必须把这批 key 交给新浪兜底；否则腾讯一挂，
+      // 本来支持新浪的 A 股会直接变成「缺行情」而不是走备用源。
+      for (const entry of batch) missing.push(entry.key);
+      continue;
+    }
 
     const payloads = parsePayload(text);
     for (const entry of batch) {

@@ -1,0 +1,87 @@
+/*
+ * 全局配色令牌 —— 浅色系为底，四种强调色（蓝 / 绿 / 橙 / 紫）。
+ *
+ * 所有窗口（浮窗、任务栏、管理、快讯、板块、题材、热点池）共用这一份。
+ * 切换配色只改 <html data-theme="blue|green|orange|purple">，
+ * 由 preload.js 订阅主进程 config 广播后写入，无需重建窗口。
+ *
+ * 涨跌色保持 A 股习惯：红涨绿跌，只是比深色底上的版本更深，保证白底可读。
+ * 这里只放颜色；尺寸 / 行高 / 字号仍由 styles.css 负责。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 基础表面：浅色、略带冷灰，避免纯白刺眼 */
+  --bg: #f5f7fa;
+  --bg-raised: rgba(15, 23, 42, 0.045);
+  --panel-bg: rgba(255, 255, 255, 0.9);
+  /* 浮窗沿用半透明，但不透视成纯黑：白底 + 轻阴影 */
+  --widget-bg: rgba(255, 255, 255, 0.88);
+
+  --text: #1f2329;
+  --text-dim: #646a73;
+  --muted: var(--text-dim);
+
+  --up: #d12b20;
+  --down: #0f8a4a;
+  --flat: var(--text-dim);
+  --up-soft: rgba(209, 43, 32, 0.08);
+  --down-soft: rgba(15, 138, 74, 0.08);
+  --up-border: rgba(209, 43, 32, 0.4);
+  --down-border: rgba(15, 138, 74, 0.35);
+  --up-flag: rgba(209, 43, 32, 0.18);
+
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-on: #ffffff;
+
+  --danger: #c92a2a;
+  --danger-soft: rgba(201, 42, 42, 0.1);
+  --warning: #b7791f;
+
+  --line: rgba(15, 23, 42, 0.08);
+  --line-faint: rgba(15, 23, 42, 0.06);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --head-line: rgba(15, 23, 42, 0.26);
+  --grid-line: rgba(15, 23, 42, 0.08);
+
+  --hover: rgba(15, 23, 42, 0.06);
+  --hover-strong: rgba(15, 23, 42, 0.1);
+  --scroll-thumb: rgba(15, 23, 42, 0.25);
+  --scroll-thumb-hover: rgba(15, 23, 42, 0.38);
+  --track: rgba(15, 23, 42, 0.1);
+  --seg-active-text: #ffffff;
+}
+
+/* 蓝（默认）：冷白底 + 系统蓝强调色 */
+html[data-theme='blue'] {
+  --bg: #f5f8fd;
+  --widget-bg: rgba(250, 252, 255, 0.88);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+}
+
+/* 绿：淡绿白底 + 沉稳绿强调色（与跌色 --down 区分开） */
+html[data-theme='green'] {
+  --bg: #f4faf6;
+  --widget-bg: rgba(249, 253, 250, 0.88);
+  --accent: #15803d;
+  --accent-soft: rgba(21, 128, 61, 0.1);
+}
+
+/* 橙：暖白底 + 橙强调色 */
+html[data-theme='orange'] {
+  --bg: #fdf8f3;
+  --widget-bg: rgba(255, 251, 246, 0.88);
+  --accent: #c2410c;
+  --accent-soft: rgba(194, 65, 12, 0.1);
+}
+
+/* 紫：淡紫白底 + 紫强调色 */
+html[data-theme='purple'] {
+  --bg: #f9f7fd;
+  --widget-bg: rgba(252, 250, 255, 0.88);
+  --accent: #6d28d9;
+  --accent-soft: rgba(109, 40, 217, 0.1);
+}

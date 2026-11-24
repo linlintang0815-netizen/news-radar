@@ -44,15 +44,15 @@
   ];
 
   const BILLBOARD_HEAD = [
-    { label: '代码', cls: 'name' },
-    { label: '名称', cls: 'name' },
-    { label: '涨跌幅', cls: 'num' },
-    { label: '净买额', cls: 'num' },
-    { label: '买入额', cls: 'num' },
-    { label: '卖出额', cls: 'num' },
-    { label: '成交额', cls: 'num' },
-    { label: '换手率', cls: 'num' },
-    { label: '上榜原因', cls: 'name' },
+    { label: '代码', cls: 'name bb-col-code' },
+    { label: '名称', cls: 'name bb-col-name' },
+    { label: '涨跌幅', cls: 'num bb-col-pct' },
+    { label: '净买额', cls: 'num bb-col-money' },
+    { label: '买入额', cls: 'num bb-col-money' },
+    { label: '卖出额', cls: 'num bb-col-money' },
+    { label: '上榜原因 / 资金解读', cls: 'name bb-col-reason' },
+    { label: '买入席位（前 3）', cls: 'name bb-col-seats' },
+    { label: '', cls: 'bb-col-toggle' },
   ];
 
   let payload = null;
@@ -112,12 +112,12 @@
     return `${norm.slice(0, 2)}:${norm.slice(2, 4)}`;
   };
 
-  function table(head, rowsHtml, emptyText) {
+  function table(head, rowsHtml, emptyText, cls) {
     if (!rowsHtml) {
       return `<div class="empty">${esc(emptyText || '暂无数据')}</div>`;
     }
     const headHtml = head.map((h) => `<th class="${h.cls}">${esc(h.label)}</th>`).join('');
-    return `<table><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    return `<table${cls ? ` class="${esc(cls)}"` : ''}><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
   }
 
   // ---------------------------------------------------------------- 热点池
@@ -212,6 +212,63 @@
   }
 
   // ---------------------------------------------------------------- 龙虎榜
+  /** 营业部全称太长，截短显示；完整名称放 title / 明细里。 */
+  const shortDept = (dept) =>
+    String(dept == null ? '' : dept)
+      .replace(/证券股份有限公司/g, '')
+      .replace(/股份有限公司/g, '')
+      .replace(/证券营业部$/, '')
+      .slice(0, 14);
+
+  /** 一个席位的小 chip：名字 + 净买额，净额为正红负绿。 */
+  function seatChip(seat) {
+    if (!seat) return '';
+    const name = String(seat.dept || '—');
+    const title = `${name}｜买 ${fmtMoney(seat.buy)}｜卖 ${fmtMoney(seat.sell)}｜净 ${fmtMoney(seat.net)}`
+      + `${seat.win3d == null ? '' : `｜3日胜率 ${fmtPct(seat.win3d)}`}`;
+    return `<span class="bb-seat-chip" title="${esc(title)}">`
+      + `<span class="bb-seat-name">${esc(shortDept(name))}</span>`
+      + `<b class="${cls(seat.net)}">${fmtMoney(seat.net)}</b></span>`;
+  }
+
+  /** 从真实席位算出「谁在买」，不编故事：机构几席、陆股通、领买、领卖。 */
+  function seatBrief(row) {
+    const buy = Array.isArray(row.buySeats) ? row.buySeats : [];
+    const sell = Array.isArray(row.sellSeats) ? row.sellSeats : [];
+    if (!buy.length && !sell.length) return null;
+    const sumNet = (list) => list.reduce((a, s) => a + (Number(s.net) || 0), 0);
+    const inst = buy.filter((s) => /机构专用/.test(String(s.dept || '')));
+    const connect = buy.filter((s) => /沪股通|深股通/.test(String(s.dept || '')));
+    const parts = [];
+    const isInstOrConnect = (s) => /机构专用|沪股通|深股通/.test(String(s.dept || ''));
+    if (inst.length) parts.push(`机构 ${inst.length} 席 净买 ${fmtMoney(sumNet(inst))}`);
+    if (connect.length) parts.push(`陆股通 净买 ${fmtMoney(sumNet(connect))}`);
+    // 领买优先挑非机构/陆股通的营业部，免得和上面的概括重复。
+    const leadBuy = buy.find((s) => !isInstOrConnect(s)) || buy[0];
+    if (leadBuy && !parts.some((p) => p.includes(shortDept(leadBuy.dept)))) {
+      parts.push(`领买 ${shortDept(leadBuy.dept)} ${fmtMoney(leadBuy.net)}`);
+    }
+    if (sell[0]) parts.push(`领卖 ${shortDept(sell[0].dept)} ${fmtMoney(sell[0].net)}`);
+    return parts.join('；');
+  }
+
+  function seatDetailTable(list) {
+    if (!Array.isArray(list) || !list.length) return '<div class="bb-none">—（未取到席位明细）</div>';
+    return `<table class="bb-seat-table"><thead><tr>
+      <th>席位 / 营业部</th><th>买入</th><th>卖出</th><th>净额</th><th>3日胜率</th>
+    </tr></thead><tbody>${list
+      .map(
+        (s) => `<tr>
+        <td class="name" title="${esc(String(s.dept || ''))}">${esc(String(s.dept || '—'))}</td>
+        <td class="num">${fmtMoney(s.buy)}</td>
+        <td class="num">${fmtMoney(s.sell)}</td>
+        <td class="num ${cls(s.net)}">${fmtMoney(s.net)}</td>
+        <td class="num">${fmtPct(s.win3d)}</td>
+      </tr>`,
+      )
+      .join('')}</tbody></table>`;
+  }
+
   function renderBillboard(p) {
     const bb = p.billboard || null;
     if (!bb) {
@@ -229,6 +286,12 @@
     if (!bb.ok) {
       parts.push(`<span class="warn">${esc(bb.reason === 'no-data' ? '暂无数据' : '取数失败')}</span>`);
     }
+    const ss = bb.seatStatus || null;
+    if (ss && ss.ok && ss.stale) parts.push('<span class="warn">席位缓存（刷新失败）</span>');
+    else if (ss && ss.ok && ss.fromCache) parts.push('席位缓存');
+    else if (ss && ss.ok) parts.push('席位明细已加载');
+    else parts.push('<span class="warn">席位明细未取到</span>');
+    parts.push('点 ▸ 看买卖前 5');
     metaEl.innerHTML = parts.join('<span class="dot">·</span>');
 
     const rows = Array.isArray(bb.rows) ? bb.rows : [];
@@ -237,21 +300,49 @@
       return;
     }
     const html = rows
-      .map(
-        (r) => `<tr>
-          <td class="name">${esc(r.code)}</td>
-          <td class="name"><span class="nm">${esc(dash(r.name))}</span></td>
-          <td class="num ${cls(r.changePct)}">${fmtPct(r.changePct)}</td>
-          <td class="num ${cls(r.netBuy)}">${fmtMoney(r.netBuy)}</td>
-          <td class="num">${fmtMoney(r.buyAmt)}</td>
-          <td class="num">${fmtMoney(r.sellAmt)}</td>
-          <td class="num">${fmtMoney(r.billboardDealAmt)}</td>
-          <td class="num">${fmtPct(r.turnover)}</td>
-          <td class="name">${esc(dash(r.explanation))}</td>
-        </tr>`,
-      )
+      .map((r, i) => {
+        const buy = Array.isArray(r.buySeats) ? r.buySeats : [];
+        const sell = Array.isArray(r.sellSeats) ? r.sellSeats : [];
+        const brief = seatBrief(r);
+        const briefHtml = brief
+          ? esc(brief)
+          : esc(ss && ss.ok ? '该股无席位明细' : '席位明细未取到');
+        return `<tr class="bb-row">
+          <td class="name bb-col-code">${esc(dash(r.code))}</td>
+          <td class="name bb-col-name"><span class="nm">${esc(dash(r.name))}</span></td>
+          <td class="num bb-col-pct ${cls(r.changePct)}">${fmtPct(r.changePct)}</td>
+          <td class="num bb-col-money ${cls(r.netBuy)}">${fmtMoney(r.netBuy)}</td>
+          <td class="num bb-col-money">${fmtMoney(r.buyAmt)}</td>
+          <td class="num bb-col-money">${fmtMoney(r.sellAmt)}</td>
+          <td class="name bb-col-reason">
+            <div class="bb-reason-main">${esc(dash(r.explanation))}</div>
+            <div class="bb-reason-brief">${briefHtml}</div>
+            <div class="bb-reason-sub">${esc(dash(r.explain))}</div>
+          </td>
+          <td class="name bb-col-seats"><div class="bb-seat-list">${
+            buy.slice(0, 3).map(seatChip).join('') || '<span class="bb-none">—</span>'
+          }</div></td>
+          <td class="bb-col-toggle">
+            <button type="button" class="bb-toggle" data-idx="${i}" aria-expanded="false" title="展开买卖席位明细">▸</button>
+          </td>
+        </tr>
+        <tr class="bb-detail-row" data-idx="${i}" hidden>
+          <td colspan="${BILLBOARD_HEAD.length}">
+            <div class="bb-detail">
+              <div class="bb-detail-side">
+                <div class="bb-detail-head">买入席位（前 5）</div>
+                ${seatDetailTable(buy)}
+              </div>
+              <div class="bb-detail-side">
+                <div class="bb-detail-head">卖出席位（前 5）</div>
+                ${seatDetailTable(sell)}
+              </div>
+            </div>
+          </td>
+        </tr>`;
+      })
       .join('');
-    bodyEl.innerHTML = table(BILLBOARD_HEAD, html);
+    bodyEl.innerHTML = table(BILLBOARD_HEAD, html, null, 'bb-table');
   }
 
   // ---------------------------------------------------------------- 情绪
@@ -362,6 +453,18 @@
   tabsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('.hotpool-tab');
     if (btn) switchTab(btn.dataset.tab);
+  });
+  // 龙虎榜：点 ▸ 展开 / 收起该股的买卖前 5 席位（只操作当前渲染出的明细行）。
+  bodyEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bb-toggle');
+    if (!btn) return;
+    const idx = btn.dataset.idx;
+    const detail = bodyEl.querySelector(`.bb-detail-row[data-idx="${idx}"]`);
+    if (!detail) return;
+    const open = detail.hidden;
+    detail.hidden = !open;
+    btn.textContent = open ? '▾' : '▸';
+    btn.setAttribute('aria-expanded', String(open));
   });
   refreshBtn.addEventListener('click', () => load(true));
 
