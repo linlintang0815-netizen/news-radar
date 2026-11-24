@@ -320,19 +320,13 @@ const OVERSCAN = 8;
 
   function renderTabs(payload) {
     const tabs = payload && Array.isArray(payload.tabs) ? payload.tabs : [];
-    const total = tabs.reduce((sum, t) => sum + (Number(t.count) || 0), 0);
-    const all = [{ key: ALL_KIND, title: '全部', count: total }, ...tabs];
     tabsEl.textContent = '';
-    for (const tab of all) {
+    for (const tab of tabs) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'sector-tab' + (tab.key === activeKind ? ' active' : '');
       b.textContent = `${tab.title} ${tab.count}`;
-      if (tab.key === ALL_KIND) {
-        b.title = `全部板块：${total} 个（${KINDS.map((k) => `${KIND_TITLE[k]} ${tabs.find((t) => t.key === k)?.count ?? 0}`).join('、')}）`;
-      } else {
-        b.title = `${tab.title}：${tab.count} 个板块，${tab.fundMissing || 0} 个无资金流`;
-      }
+      b.title = `${tab.title}：${tab.count} 个板块，${tab.fundMissing || 0} 个无资金流`;
       b.addEventListener('click', () => selectTab(tab.key));
       tabsEl.appendChild(b);
     }
@@ -341,8 +335,9 @@ const OVERSCAN = 8;
   function selectTab(key) {
     if (key === activeKind) return;
     activeKind = key;
-    if (activeKind === ALL_KIND) enterAllView();
-    else exitAllView();
+    // 「全部」合并视图默认不开放（用户 2026-11-24 选「只要行业 124」）：
+    // 代码保留在 enterAllView/loadAllRows，需要时在 renderTabs 里加回入口即可。
+    exitAllView();
   }
 
   function renderMeta(payload) {
