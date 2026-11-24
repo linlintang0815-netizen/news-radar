@@ -960,6 +960,147 @@ body {
   font-size: 11px;
 }
 
+/* ------------------------------------------------ 板块「全部」视图 */
+/* 工具栏只在全部 Tab 出现；原按 kind 分页的表格行为完全不变。 */
+.sector-tools {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+
+.sector-tools[hidden],
+#sectorTable[hidden],
+#sectorAllTable[hidden] {
+  display: none;
+}
+
+.sector-tools-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sector-search {
+  flex: 1;
+  min-width: 160px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.sector-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.sector-sort,
+.sector-dirbtn {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sector-sort:hover,
+.sector-dirbtn:hover {
+  border-color: var(--accent);
+}
+
+.sector-dirbtn {
+  min-width: 32px;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.seg button {
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.sector-stats {
+  margin-top: 6px;
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sector-stats b {
+  color: var(--text);
+}
+
+.up-text {
+  color: var(--up);
+}
+
+.down-text {
+  color: var(--down);
+}
+
+.sector-badge {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* 虚拟滚动行高必须与 sector.js 的 ROW_H(24) 严格一致：内容 23px + 1px 下边框 */
+#sectorAllTable tbody td {
+  height: 23px;
+  padding: 0 8px;
+  line-height: 23px;
+}
+
+#sectorAllTable .vs-space td {
+  height: auto;
+  padding: 0;
+  border-bottom: none;
+  line-height: 0;
+}
+
+#sectorAllTable .empty-hint {
+  height: auto;
+  padding: 24px 0;
+  color: var(--muted);
+  text-align: center;
+  line-height: normal;
+}
+
+#sector .col-kind {
+  width: 56px;
+}
+
 /* ================================================================ 热点池窗口 */
 #hotpool {
   display: flex;

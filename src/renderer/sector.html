@@ -13,13 +13,46 @@
     <div id="sector">
       <header>
         <h1>板块</h1>
+        <span id="sectorStale" class="sector-badge" hidden>休市快照</span>
         <span id="sectorState" class="hint">加载中…</span>
         <button id="sectorRefresh" type="button">刷新</button>
       </header>
       <div id="sectorTabs" class="sector-tabs"></div>
       <div id="sectorMeta" class="sector-meta"></div>
+      <div id="sectorTools" class="sector-tools" hidden>
+        <div class="sector-tools-row">
+          <input
+            id="sectorSearch"
+            class="sector-search"
+            type="text"
+            placeholder="搜索名称 / 代码 / 拼音首字母"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <select id="sectorSort" class="sector-sort" title="排序字段与方向">
+            <option value="changePct:desc" selected>涨幅 ↓</option>
+            <option value="changePct:asc">涨幅 ↑</option>
+            <option value="amount:desc">成交额 ↓</option>
+            <option value="amount:asc">成交额 ↑</option>
+            <option value="mainNetInflow:desc">主力净额 ↓</option>
+            <option value="mainNetInflow:asc">主力净额 ↑</option>
+            <option value="name:asc">名称 A→Z</option>
+            <option value="name:desc">名称 Z→A</option>
+          </select>
+          <button id="sectorSortDir" class="sector-dirbtn" type="button" title="切换升降序">↓</button>
+          <div class="seg" id="sectorDirFilter" role="group" aria-label="涨跌筛选">
+            <button type="button" data-v="all" class="active">全部</button>
+            <button type="button" data-v="up">上涨</button>
+            <button type="button" data-v="down">下跌</button>
+          </div>
+        </div>
+        <div class="sector-stats">
+          <span id="sectorStats"></span>
+          <span id="sectorKindCounts"></span>
+        </div>
+      </div>
       <div id="sectorBody" class="sector-body">
-        <table>
+        <table id="sectorTable">
           <thead>
             <tr>
               <th class="col-rank">#</th>
@@ -32,6 +65,20 @@
             </tr>
           </thead>
           <tbody id="sectorRows"></tbody>
+        </table>
+        <table id="sectorAllTable" hidden>
+          <thead>
+            <tr>
+              <th class="col-rank">#</th>
+              <th class="col-name">板块</th>
+              <th class="col-kind">类型</th>
+              <th class="num">最新价</th>
+              <th class="num">涨跌幅</th>
+              <th class="num">成交额</th>
+              <th class="num">主力净额</th>
+            </tr>
+          </thead>
+          <tbody id="sectorAllRows"></tbody>
         </table>
       </div>
     </div>
