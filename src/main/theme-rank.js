@@ -15,7 +15,13 @@
  *   { ok, at, fromCache, marketStale, closed, snapshot, phase, quoteDate, quoteAt, sort, limit,
  *     stats, skippedThemes, rows[], errors[] }
  *   每个 row：{ id, name, count, stockCount, pricedCount, displayedCount,
- *              avgPct, topAvgPct, boards[], expandSkipped, top[20] }
+ *              avgPct, topAvgPct, boards[], expandSkipped, top[20],
+ *              boardId, boardName, boardPct, boardConstituentCount, boardMatch }
+ *   board* 由注入的 boardPctOf / findBoardByName 决定（与手机端同一套语义）：
+ *     ① boards 里取 coverage 最高的板块 → boardMatch 'coverage'；
+ *     ② 否则按 name.split('·').pop() 走 findBoardByName（exact/affix）；
+ *     ③ 都不中 → boardMatch 'miss'，boardPct null。
+ *   没有注入时 boardPct 全为 null，排序自动退回 avgPct（探针口径不变）。
  *
  * 三条硬规则：
  *   1) 缺失一律 null：没有行情就是 null，**绝不写 0**，渲染成「—」。
@@ -37,6 +43,18 @@ const { marketPhase } = require('./market-hours');
 const TENCENT_URL = 'https://qt.gtimg.cn/q=';
 
 const round4 = (x) => Math.round((Number(x) || 0) * 10000) / 10000;
+
+/** 默认/别名归一：board 与 pct 是同一个比较器（对齐手机端 SORTS）。 */
+const SORT_MODES = { board: 'board', pct: 'board', count: 'count' };
+
+/** 板块自身涨幅降序（null 沉底）；同值再退回池均涨幅、报价只数、名称。 */
+function byBoardPct(a, b) {
+  return (b.boardPct ?? -Infinity) - (a.boardPct ?? -Infinity)
+    || (b.avgPct ?? -Infinity) - (a.avgPct ?? -Infinity)
+    || b.pricedCount - a.pricedCount
+    || String(a.name).localeCompare(String(b.name));
+}
+
 
 /** 本地日期 YYYY-MM-DD（桌面端用户所在时区即 A 股时区）。 */
 function ymd(t) {
@@ -89,6 +107,9 @@ function normalizeCounts(input) {
  *   batchSize  行情分批大小，默认 40（腾讯单批上限）
  *   timeoutMs  单批行情超时，默认 5000
  *   now        取当前时间的函数（测试注入）
+ *   boardPctOf(boardId)            板块自身涨幅查询（百分数），返回 number|null
+ *   findBoardByName(name)          按名称找板块，返回
+ *                                  {boardId,boardName,match:'exact'|'affix',changePct,constituentCount}|null
  */
 function createThemeRanker(options = {}) {
   const logger = options.logger || (() => {});
@@ -100,6 +121,69 @@ function createThemeRanker(options = {}) {
   const poolFile = cacheDir ? path.join(cacheDir, themeCache.THEME_POOL_FILE) : null;
   const limiter = options.limiter || sectorNet.createRateLimiter();
   const fetchQuotes = options.quotesImpl || quotes.fetchQuotes;
+  const boardPctOf = typeof options.boardPctOf === 'function' ? options.boardPctOf : null;
+  const findBoardByName = typeof options.findBoardByName === 'function' ? options.findBoardByName : null;
+
+  /** 取板块自身涨幅；任何异常/非有限数都当「拿不到」→ null（绝不退回 avgPct 冒充）。 */
+  function pctOfBoard(boardId) {
+    if (boardId == null || boardId === '' || !boardPctOf) return null;
+    try {
+      const v = Number(boardPctOf(boardId));
+      return Number.isFinite(v) ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * 锚定一个题材对应的板块。优先级与手机端一致：
+   *   ① boards 里 coverage 最高的那个（没 boards 就跳过）；
+   *   ② name.split('·').pop() 交 findBoardByName（exact/affix）；
+   *   ③ 都不中 → miss，boardPct null。
+   */
+  function resolveBoard(theme, sources) {
+    if (Array.isArray(sources) && sources.length) {
+      let best = null;
+      for (const b of sources) {
+        if (!b) continue;
+        if (!best || (Number(b.coverage) || 0) > (Number(best.coverage) || 0)) best = b;
+      }
+      if (best) {
+        return {
+          boardId: best.boardId ?? null,
+          boardName: best.boardName ?? null,
+          boardPct: pctOfBoard(best.boardId),
+          boardConstituentCount: Number.isFinite(Number(best.size)) ? Number(best.size) : null,
+          boardMatch: 'coverage',
+        };
+      }
+    }
+    const key = String(theme && theme.name ? theme.name : '').split('·').pop().trim();
+    if (key && findBoardByName) {
+      let hit = null;
+      try { hit = findBoardByName(key); } catch { hit = null; }
+      if (hit && hit.boardId != null && hit.boardId !== '') {
+        const match = hit.match === 'affix' ? 'affix' : 'exact';
+        const direct = Number(hit.changePct);
+        return {
+          boardId: hit.boardId,
+          boardName: hit.boardName ?? null,
+          boardPct: Number.isFinite(direct) ? direct : pctOfBoard(hit.boardId),
+          boardConstituentCount: Number.isFinite(Number(hit.constituentCount))
+            ? Number(hit.constituentCount)
+            : null,
+          boardMatch: match,
+        };
+      }
+    }
+    return {
+      boardId: null,
+      boardName: null,
+      boardPct: null,
+      boardConstituentCount: null,
+      boardMatch: 'miss',
+    };
+  }
 
   /** 读板块缓存（成分股 + 字典）。ttlMs=0 表示不看 TTL，只要能读出来就用。 */
   function readBoardInputs() {
@@ -236,7 +320,8 @@ function createThemeRanker(options = {}) {
    * 拉行情并排行。
    *
    * @param {object} [opts]
-   *   sort        'pct'（默认，按 avgPct 降序）| 'count'（按 count 降序）
+   *   sort        'board'（默认，按锚定板块自身涨幅 boardPct 降序）| 'pct'（同 board，别名）
+ *               | 'count'（按 count 降序）
    *   limit       最多返回多少行（默认全部 38）
    *   themeIds    只排行指定题材（探针小样本用）
    *   newsCounts  快讯命中数 Map/对象/数组；不给则 count = stockCount
@@ -246,7 +331,7 @@ function createThemeRanker(options = {}) {
    */
   async function getThemeRanking(opts = {}) {
     const t0 = Date.now();
-    const sort = opts.sort === 'count' ? 'count' : 'pct';
+    const sort = SORT_MODES[opts.sort] || 'board';
     const limit = Number.isFinite(opts.limit) ? Math.max(0, Math.floor(opts.limit)) : THEMES.length;
     const includePool = opts.includePool === true;
     const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
@@ -378,6 +463,7 @@ function createThemeRanker(options = {}) {
       const avgPct = priced.length ? round4(priced.reduce((n, s) => n + s.changePct, 0) / priced.length) : null;
       const topAvgPct = topPriced.length ? round4(topPriced.reduce((n, s) => n + s.changePct, 0) / topPriced.length) : null;
       const sources = state.sources.get(t.id) || [];
+      const board = resolveBoard(t, sources);
       const row = {
         id: t.id,
         name: t.name,
@@ -391,21 +477,26 @@ function createThemeRanker(options = {}) {
         topAvgPct,
         boards: sources.map((b) => ({ ...b })),
         expandSkipped: sources.length === 0,
+        // 锚定板块自身涨幅（百分数）。拿不到就是 null，绝不拿 avgPct 冒充。
+        boardId: board.boardId,
+        boardName: board.boardName,
+        boardPct: board.boardPct,
+        boardConstituentCount: board.boardConstituentCount,
+        boardMatch: board.boardMatch,
         top,
       };
       if (includePool) row.pool = stocks;
       return row;
     });
 
-    // 5) 排序：pct 默认（均涨优先，null 沉底）；count 按条数/池子只数。
+    // 5) 排序：默认 board（板块自身涨幅降序，null 沉底；无注入时退回 avgPct）；
+    //    count 按条数/池子只数。pct 是 board 的别名，比较器完全相同。
     if (sort === 'count') {
       rows.sort((a, b) => b.count - a.count
         || (b.avgPct ?? -Infinity) - (a.avgPct ?? -Infinity)
         || String(a.name).localeCompare(String(b.name)));
     } else {
-      rows.sort((a, b) => (b.avgPct ?? -Infinity) - (a.avgPct ?? -Infinity)
-        || b.pricedCount - a.pricedCount
-        || String(a.name).localeCompare(String(b.name)));
+      rows.sort(byBoardPct);
     }
     const limited = limit > 0 ? rows.slice(0, limit) : rows;
 
@@ -413,6 +504,16 @@ function createThemeRanker(options = {}) {
     const ok = byKey.size > 0;
     if (!ok) {
       logger('warn', `题材排行拿不到任何行情（${codes.length} 只 / ${batches} 批）：${errors.join('；') || '未知原因'}`);
+    }
+
+    // 锚定情况统计：给 UI/探针一个「多少行锚到板块」的口径。
+    let boardAnchored = 0;
+    let boardMiss = 0;
+    let boardPctNull = 0;
+    for (const r of rows) {
+      if (r.boardMatch === 'miss') boardMiss += 1;
+      else boardAnchored += 1;
+      if (r.boardPct == null) boardPctNull += 1;
     }
 
     return {
@@ -437,6 +538,9 @@ function createThemeRanker(options = {}) {
         missingCodes: missingCodes.length,
         skippedCodes: skippedCodes.length,
         batches,
+        boardAnchored,
+        boardMiss,
+        boardPctNull,
       },
       missingCodes,
       skippedThemes: state.skipped,

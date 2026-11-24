@@ -59,6 +59,18 @@ const api = {
     ipcRenderer.on('sector', handler);
     return () => ipcRenderer.removeListener('sector', handler);
   },
+  /** 取一次题材排行快照：{ ok, rows, stats, at, ... } */
+  themeList: (opts) => ipcRenderer.invoke('theme:list', opts || {}),
+  /** 立刻重算一轮题材排行（含行情），返回新快照 */
+  themeRefresh: () => ipcRenderer.invoke('theme:refresh'),
+  /** 打开/聚焦题材排行窗口 */
+  themeOpen: () => ipcRenderer.invoke('theme:open'),
+  /** 主进程每轮主动推：题材排行快照 */
+  onTheme: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('theme', handler);
+    return () => ipcRenderer.removeListener('theme', handler);
+  },
   /**
    * 热点池合并快照：{ ok, pool, ladder, meta, counts, breadth, billboard, sentiment, status, at, stale, errors }
    * opts.kind 可取 'pool' | 'billboard' | 'sentiment'（默认合并快照）。
