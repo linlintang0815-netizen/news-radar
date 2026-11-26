@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Windows 桌面版（exe） | 仓库根 | ✅ 可构建，`npm run build` 出安装包 + 绿色版 |
 | npm 数据引擎 + CLI | `packages/engine/` | ✅ 可安装、可运行，零运行时依赖 |
-| 公开安卓版（React Native） | `apps/mobile/` | ✅ 工程与 UI 就位；出 APK 需 JDK 17 + Android SDK 35 |
+| 公开安卓版（React Native） | `apps/mobile/` | ✅ APK 已构建，见 GitHub Releases；构建需 JDK 17 + Android SDK 37 |
 
 - Electron 45.4.1 / electron-builder 26.18.0 / Node 22+
 - 代码表 25247 条（A 股 / 港股 / 美股 / 基金 / 指数 / 期货，含拼音首字母搜索）
