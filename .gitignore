@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.cxx/
+build/
 _shots/
 _probe/
 _srvtmp/
