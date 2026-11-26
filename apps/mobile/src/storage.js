@@ -45,8 +45,11 @@ function scheduleFlush() {
   }, 250);
 }
 
-/** 代码表随包打进来，启动时塞进内存镜像，让引擎的 codetable.search 直接可用。 */
-function seedCodetables() {
+/**
+ * 代码表随包打进来，但只在第一次搜索时塞进内存镜像。
+ * 5.5 MB 的 JSON 同步解析放在启动路径上会明显拖慢首屏，按需加载即可。
+ */
+export function seedCodetables() {
   const files = {
     'stock_sh.json': () => require('news-radar-engine/resources/codetable/stock_sh.json'),
     'stock_sz.json': () => require('news-radar-engine/resources/codetable/stock_sz.json'),
@@ -89,7 +92,11 @@ export async function installStorage({ onError } = {}) {
   } catch {
     /* 存储不可用就纯内存运行，不影响本次会话 */
   }
-  seedCodetables();
+  // codetable.js 用 NR_CODETABLE_DIR 或 __dirname 拼路径；RN 里 __dirname 不可靠，
+  // 所以这里只设置虚拟目录，真正加载延迟到第一次搜索（见 seedCodetables）。
+  if (typeof process !== 'undefined' && process.env) {
+    process.env.NR_CODETABLE_DIR = '/codetable';
+  }
 
   const fs = {
     existsSync: (f) => memory.has(String(f)),

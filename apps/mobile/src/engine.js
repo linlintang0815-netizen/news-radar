@@ -12,17 +12,32 @@ import feedLib from 'news-radar-engine/lib/feed';
 import quotesLib from 'news-radar-engine/lib/quotes';
 import codetableLib from 'news-radar-engine/lib/codetable';
 import factories from 'news-radar-engine/lib/factories';
-import { CACHE_DIR } from './storage';
+import { CACHE_DIR, seedCodetables } from './storage';
 
 let feed = null;
 let sector = null;
 let hotpool = null;
+const feedSubscribers = new Set();
 
-export function getFeed() {
+export function getFeed(onPoll) {
   if (!feed) {
-    feed = feedLib.createFeed({ cacheDir: CACHE_DIR, logger: mobileLogger('feed') });
+    feed = feedLib.createFeed({
+      cacheDir: CACHE_DIR,
+      logger: mobileLogger('feed'),
+      // 后台轮询完成后通知 UI 重新取快照，避免首屏一直停留在缓存/空列表。
+      onPoll: (result) => {
+        feedSubscribers.forEach((cb) => {
+          try { cb(result); } catch { /* 单个订阅者异常不影响其它订阅者 */ }
+        });
+      },
+    });
   }
+  if (typeof onPoll === 'function') feedSubscribers.add(onPoll);
   return feed;
+}
+
+export function offFeedPoll(cb) {
+  feedSubscribers.delete(cb);
 }
 
 export function getSector() {
@@ -44,6 +59,7 @@ export function fetchQuotes(entries, timeoutMs = 8000) {
 }
 
 export function searchCodes(query, limit = 20) {
+  seedCodetables(); // 5.5 MB 代码表只在第一次搜索时解析，不占启动时间
   return codetableLib.search(query, limit);
 }
 
