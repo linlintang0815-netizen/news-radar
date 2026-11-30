@@ -44,6 +44,20 @@ export default function AIScreen({ styles }) {
   };
 
   const buildSnapshot = useCallback(async () => {
+    // AI 可能是第一个打开的页：先把三块端侧数据补齐，别把空快照发给模型。
+    try {
+      const feed = getFeed();
+      if (!feed.status().itemCount) await feed.poll();
+    } catch { /* 首刷失败就继续用现有快照 */ }
+    try {
+      const sector = getSector();
+      if (!sector.status().pollCount) await sector.poll({ force: false });
+    } catch { /* 同上 */ }
+    try {
+      const hot = getHotpool();
+      if (!hot.status().pollCount) await hot.poll({ force: false });
+    } catch { /* 同上 */ }
+
     const parts = [];
     try {
       const items = getFeed().snapshot(20) || [];

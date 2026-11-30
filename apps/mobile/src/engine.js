@@ -11,9 +11,11 @@
 import feedLib from 'news-radar-engine/lib/feed';
 import quotesLib from 'news-radar-engine/lib/quotes';
 import codetableLib from 'news-radar-engine/lib/codetable';
+import sectorCacheLib from 'news-radar-engine/lib/sector-cache';
 import themeRankLib from 'news-radar-engine/lib/theme-rank';
 import factories from 'news-radar-engine/lib/factories';
 import { CACHE_DIR, seedCodetables } from './storage';
+import createCachedThemeRanker from './theme-ranking';
 
 let feed = null;
 let sector = null;
@@ -141,7 +143,11 @@ export function offFeedPoll(cb) {
 
 export function getSector() {
   if (!sector) {
-    sector = factories.createSector({ cacheDir: CACHE_DIR, logger: mobileLogger('sector') });
+    sector = factories.createSector({
+      cacheDir: CACHE_DIR,
+      logger: mobileLogger('sector'),
+      cache: mobileSectorCache(),
+    });
   }
   return sector;
 }
@@ -156,12 +162,14 @@ export function getHotpool() {
 /** 题材排行：需要板块缓存（members/boards），调用前先确保板块页已 poll 过。 */
 export function getThemeRanker() {
   if (!themeRanker) {
-    themeRanker = themeRankLib.createThemeRanker({
+    const bundled = require('news-radar-engine/resources/theme-cache/theme-ranking.json');
+    const real = themeRankLib.createThemeRanker({
       cacheDir: CACHE_DIR,
       logger: mobileLogger('theme'),
       boardPctOf,
       findBoardByName,
     });
+    themeRanker = createCachedThemeRanker(real, bundled);
   }
   return themeRanker;
 }
@@ -173,6 +181,20 @@ export function fetchQuotes(entries, timeoutMs = 8000) {
 export function searchCodes(query, limit = 20) {
   seedCodetables(); // 5.5 MB 代码表只在第一次搜索时解析，不占启动时间
   return codetableLib.search(query, limit);
+}
+
+/**
+ * 随包字典是静态快照，不能用 24h TTL 判过期：APK 拿不到 A5 token，
+ * 一旦过期整个板块页/题材页就又空了。成分股与字典变化很慢，端侧按
+ * 「有缓存就用，报价新鲜度由行情时间自己判断」处理。
+ */
+function mobileSectorCache() {
+  const base = sectorCacheLib.createSectorCache({ dir: CACHE_DIR, logger: () => {} });
+  return {
+    ...base,
+    readBoards: (opts = {}) => base.readBoards({ ...opts, ttlMs: 0 }),
+    readMembers: (opts = {}) => base.readMembers({ ...opts, ttlMs: 0 }),
+  };
 }
 
 function mobileLogger(tag) {

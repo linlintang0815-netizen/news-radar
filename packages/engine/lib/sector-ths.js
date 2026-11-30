@@ -29,8 +29,8 @@ const { hostOf } = require('./sector-net');
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const TOKEN_LEN = 60;
-const FUNDFLOW_URL = 'http://data.10jqka.com.cn/funds/ggzjl/field/code/order/desc/ajax/1/free/1/';
-const SECTOR_LIST_URL = 'http://q.10jqka.com.cn/thshy/detail/code/%s/field/199112/order/desc/page/%s/ajax/1';
+const FUNDFLOW_URL = 'https://data.10jqka.com.cn/funds/ggzjl/field/code/order/desc/ajax/1/free/1/';
+const SECTOR_LIST_URL = 'https://q.10jqka.com.cn/thshy/detail/code/%s/field/199112/order/desc/page/%s/ajax/1';
 const FUNDFLOW_FILE_NAME = '.newsradar-sector-fundflow.json';
 const FUNDFLOW_TTL_MS = 6 * 3600_000;
 const FUNDFLOW_MAX_BYTES = 4 * 1024 * 1024;

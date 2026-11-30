@@ -80,6 +80,26 @@ export function seedCodetables() {
   }
 }
 
+/**
+ * 板块字典 / 成分股随包附带一份最近快照，首次安装时写进内存镜像。
+ * 无 WESK token 的 APK 靠它做「题材排行」和风格分类，避免永远空屏。
+ * 已有本地缓存时不覆盖（AsyncStorage 先读进内存，这里只补空缺）。
+ */
+export function seedSectorCache() {
+  const files = {
+    [`${CACHE_DIR}/sector-boards.json`]: () => require('news-radar-engine/resources/sector-cache/sector-boards.json'),
+    [`${CACHE_DIR}/sector-members.json`]: () => require('news-radar-engine/resources/sector-cache/sector-members.json'),
+  };
+  for (const [full, load] of Object.entries(files)) {
+    if (memory.has(full)) continue;
+    try {
+      memory.set(full, JSON.stringify(load()));
+    } catch {
+      /* 单个缓存缺失不影响其它数据 */
+    }
+  }
+}
+
 /** 启动时调用一次。 */
 export async function installStorage({ onError } = {}) {
   if (installed) return;
@@ -97,6 +117,7 @@ export async function installStorage({ onError } = {}) {
   if (typeof process !== 'undefined' && process.env) {
     process.env.NR_CODETABLE_DIR = '/codetable';
   }
+  seedSectorCache();
 
   const fs = {
     existsSync: (f) => memory.has(String(f)),

@@ -37,9 +37,12 @@ export default function HotpoolScreen({ styles }) {
   }, [load]);
 
   const payload = (data && data.payload) || {};
+  // 引擎给的是 { pool: {stocks}, billboard: {rows} }，不是裸数组。
+  const poolRows = Array.isArray(payload.pool) ? payload.pool : ((payload.pool && payload.pool.stocks) || []);
+  const billboardRows = Array.isArray(payload.billboard) ? payload.billboard : ((payload.billboard && payload.billboard.rows) || []);
   let items = [];
-  if (tab === 'pool') items = payload.pool || [];
-  if (tab === 'billboard') items = payload.billboard || [];
+  if (tab === 'pool') items = poolRows;
+  if (tab === 'billboard') items = billboardRows;
   if (tab === 'sentiment' || tab === 'ladder') items = [];
 
   const q = query.trim();
@@ -125,13 +128,16 @@ export default function HotpoolScreen({ styles }) {
   const renderSentiment = () => {
     const s = payload.sentiment || {};
     const report = s.report || s;
+    const inputs = report.inputs || {};
+    const seal = (report.parts || []).find((p) => p && p.key === 'sealRate');
     const rows = [
-      ['涨停', report.limitUp],
-      ['跌停', report.limitDown],
-      ['炸板', report.broken],
-      ['连板高度', report.maxBoard],
-      ['上涨', report.upCount ?? report.up],
-      ['下跌', report.downCount ?? report.down],
+      ['涨停', inputs.limitUp],
+      ['跌停', payload.counts?.limitDown],
+      ['炸板', inputs.broken],
+      ['连板高度', inputs.maxBoard],
+      ['上涨', inputs.up],
+      ['下跌', inputs.down],
+      ['封板率', Number.isFinite(seal?.raw) ? `${(seal.raw * 100).toFixed(1)}%` : null],
       ['评分', report.score],
       ['温度', report.tier?.label || report.tier],
     ];

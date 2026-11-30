@@ -28,7 +28,7 @@ const DEFAULT_FUNDFLOW_MS = 60 * 60_000;
 const FALLBACK_SECTOR_LIMIT = 20;
 // 同花顺对本机 IP 的容忍度很低（实测约 40 次请求即 401），兜底必须自带总预算。
 const FALLBACK_MAX_REQUESTS = 120;
-const THS_BOARD_INDEX_URL = 'http://q.10jqka.com.cn/thshy/';
+const THS_BOARD_INDEX_URL = 'https://q.10jqka.com.cn/thshy/';
 
 const TAB_TITLE = { industry: '行业', concept: '概念', style: '风格', area: '地区' };
 const RANK_KINDS = [

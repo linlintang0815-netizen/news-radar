@@ -31,7 +31,7 @@ export default function SettingsScreen({ styles, accentKey, onAccent }) {
         <Card style={styles.card}>
           <Text style={[styles.section, { marginTop: 0 }]}>数据说明</Text>
           <Text style={styles.meta}>
-            快讯：金十 / 同花顺 / 东财 / 新浪；行情：腾讯 / 新浪；板块：腾讯板块字典 + 同花顺；热点池：东财涨停池 / 龙虎榜 / 同花顺热榜。
+            快讯：金十 / 同花顺 / 东财 / 新浪；行情：腾讯 / 新浪；板块：随包字典 + 腾讯行情；热点池：东财涨停池 / 龙虎榜 / 同花顺热榜。
           </Text>
           <Text style={[styles.meta, { marginTop: 6 }]}>
             数据直连公开接口，可能受上游限流影响；缺失一律显示「—」，不伪造 0。
