@@ -7,6 +7,7 @@ import { Card, ChangeText, Chip, Empty } from '../components';
 
 const TABS = [
   { key: 'pool', label: '涨停池' },
+  { key: 'ladder', label: '连板梯队' },
   { key: 'billboard', label: '龙虎榜' },
   { key: 'sentiment', label: '情绪' },
 ];
@@ -38,7 +39,7 @@ export default function HotpoolScreen({ styles }) {
   let items = [];
   if (tab === 'pool') items = payload.pool || [];
   if (tab === 'billboard') items = payload.billboard || [];
-  if (tab === 'sentiment') items = [];
+  if (tab === 'sentiment' || tab === 'ladder') items = [];
 
   const q = query.trim();
   if (q) items = items.filter((r) => (r.name || '').includes(q) || String(r.code || '').includes(q));
@@ -55,6 +56,23 @@ export default function HotpoolScreen({ styles }) {
       </Text>
     </Card>
   );
+
+  const renderLadder = () => {
+    const ladder = payload.ladder || {};
+    const tiers = Array.isArray(ladder.tiers) ? ladder.tiers : [];
+    if (!tiers.length) return <Empty text={loaded ? '暂无连板梯队数据' : '正在加载…'} />;
+    return tiers.map((tier) => (
+      <Card key={String(tier.lianban)} style={styles.card}>
+        <Text style={[styles.name, { marginBottom: 6 }]}>{tier.lianban} 板 · {tier.count} 只</Text>
+        {(tier.stocks || []).slice(0, 12).map((s) => (
+          <View key={String(s.code || s.name)} style={[styles.row, { paddingVertical: 3 }]}>
+            <Text style={styles.meta}>{s.name || s.code || '—'}</Text>
+            <Text style={styles.meta}>{s.code || ''}{s.reason ? ` · ${s.reason}` : ''}</Text>
+          </View>
+        ))}
+      </Card>
+    ));
+  };
 
   const renderSentiment = () => {
     const s = payload.sentiment || {};
@@ -94,19 +112,19 @@ export default function HotpoolScreen({ styles }) {
             <Chip key={t.key} label={t.label} active={tab === t.key} styles={styles} onPress={() => setTab(t.key)} />
           ))}
         </View>
-        {tab !== 'sentiment' && (
+        {tab !== 'sentiment' && tab !== 'ladder' && (
           <View style={styles.searchRow}>
             <TextInput style={styles.searchInput} placeholder="筛选名称 / 代码" value={query} onChangeText={setQuery} />
             <TouchableOpacity style={styles.button} onPress={load}><Text style={styles.buttonText}>刷新</Text></TouchableOpacity>
           </View>
         )}
       </View>
-      {tab === 'sentiment' ? (
+      {tab === 'sentiment' || tab === 'ladder' ? (
         <FlatList
           style={styles.list}
           data={[0]}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#2563eb" />}
-          renderItem={renderSentiment}
+          renderItem={tab === 'sentiment' ? renderSentiment : renderLadder}
         />
       ) : (
         <FlatList

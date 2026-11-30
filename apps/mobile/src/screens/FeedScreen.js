@@ -57,6 +57,11 @@ export default function FeedScreen({ styles }) {
   }, [paint]);
 
   const okCount = sources.filter((s) => s.ok).length;
+  // 把失败/跳过的源摊开，避免「压根没数据」时只能猜是哪个环节断了。
+  const badSources = sources.filter((s) => !s.ok);
+  const diag = badSources.length
+    ? `${badSources.map((s) => `${s.name}${s.skipped ? '(暂缓)' : s.error ? `(失败:${s.error})` : ''}`).join(' / ')}`
+    : '';
 
   return (
     <View style={styles.container}>
@@ -84,7 +89,13 @@ export default function FeedScreen({ styles }) {
             )}
           </Card>
         )}
-        ListEmptyComponent={loading ? <ActivityIndicator style={{ marginTop: 40 }} /> : <Empty text="暂无快讯" />}
+        ListHeaderComponent={loaded && okCount === 0 && !loading && diag ? (
+          <Card style={styles.card}>
+            <Text style={[styles.meta, { color: '#b45309' }]}>全部快讯源不可用：{diag}</Text>
+            <Text style={[styles.meta, { marginTop: 4 }]}>请检查手机网络 / DNS；可下拉重试。</Text>
+          </Card>
+        ) : null}
+        ListEmptyComponent={loading ? <ActivityIndicator style={{ marginTop: 40 }} /> : <Empty text={loaded && items.length === 0 ? '暂无快讯（如下拉仍为空，见上方诊断）' : '暂无快讯'} />}
       />
     </View>
   );

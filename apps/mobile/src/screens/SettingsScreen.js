@@ -4,6 +4,7 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { ACCENTS } from '../theme';
 import { Card, Chip } from '../components';
+import { APP_VERSION, RELEASE_URL } from '../version';
 
 export default function SettingsScreen({ styles, accentKey, onAccent }) {
   return (
@@ -38,9 +39,9 @@ export default function SettingsScreen({ styles, accentKey, onAccent }) {
         </Card>
         <Card style={styles.card}>
           <Text style={[styles.section, { marginTop: 0 }]}>关于</Text>
-          <Text style={styles.meta}>版本 0.1.0 · 数据引擎 news-radar-engine</Text>
-          <TouchableOpacity style={{ marginTop: 10 }} onPress={() => Linking.openURL('https://github.com/')}>
-            <Text style={{ color: '#2563eb', fontSize: 14 }}>项目主页（待填 GitHub 地址）</Text>
+          <Text style={styles.meta}>版本 {APP_VERSION} · 数据引擎 news-radar-engine</Text>
+          <TouchableOpacity style={{ marginTop: 10 }} onPress={() => Linking.openURL(RELEASE_URL)}>
+            <Text style={{ color: '#2563eb', fontSize: 14 }}>检查新版本 / 项目主页</Text>
           </TouchableOpacity>
         </Card>
       </ScrollView>
