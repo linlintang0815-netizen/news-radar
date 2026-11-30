@@ -1,7 +1,7 @@
 {
   "name": "news-radar-desktop",
   "productName": "news-radar-desktop",
-  "version": "0.1.0",
+  "version": "1.3.0",
   "description": "选股王桌面版：置顶透明浮窗盯盘 + 多市场代码表（数据源直连，不依赖服务端）",
   "main": "src/main.js",
   "author": "news-radar",
