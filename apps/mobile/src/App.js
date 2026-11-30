@@ -8,6 +8,7 @@ import FeedScreen from './screens/FeedScreen';
 import SectorScreen from './screens/SectorScreen';
 import HotpoolScreen from './screens/HotpoolScreen';
 import QuotesScreen from './screens/QuotesScreen';
+import AIScreen from './screens/AIScreen';
 import SettingsScreen from './screens/SettingsScreen';
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { key: 'sector', label: '板块', icon: '▦', Screen: SectorScreen },
   { key: 'hotpool', label: '热点', icon: '♨', Screen: HotpoolScreen },
   { key: 'quotes', label: '行情', icon: '◧', Screen: QuotesScreen },
+  { key: 'ai', label: 'AI', icon: '✦', Screen: AIScreen },
   { key: 'settings', label: '设置', icon: '⚙', Screen: SettingsScreen },
 ];
 

@@ -11,13 +11,112 @@
 import feedLib from 'news-radar-engine/lib/feed';
 import quotesLib from 'news-radar-engine/lib/quotes';
 import codetableLib from 'news-radar-engine/lib/codetable';
+import themeRankLib from 'news-radar-engine/lib/theme-rank';
 import factories from 'news-radar-engine/lib/factories';
 import { CACHE_DIR, seedCodetables } from './storage';
 
 let feed = null;
 let sector = null;
 let hotpool = null;
+let themeRanker = null;
 const feedSubscribers = new Set();
+
+// 题材排行的板块锚定数据来自已经抓好的板块引擎状态。
+// 与桌面 main.js 的 sectorBoardIndex / boardPctFromSector / findBoardByName 保持同口径。
+const THEME_BOARD_EXCLUDED_KINDS = new Set(['style', 'area']);
+let boardIndexCache = null;
+let boardIndexCacheKey = '';
+
+function sectorBoardIndex() {
+  const st = sector && sector.state ? sector.state : null;
+  const key = st ? `${st.lastPollAt || 0}:${Array.isArray(st.tabs) ? st.tabs.length : 0}` : 'none';
+  if (boardIndexCache && boardIndexCacheKey === key) return boardIndexCache;
+  const index = new Map();
+  const tabs = st && Array.isArray(st.tabs) ? st.tabs : [];
+  for (const tab of tabs) {
+    if (!tab || !Array.isArray(tab.rows) || THEME_BOARD_EXCLUDED_KINDS.has(tab.key)) continue;
+    for (const r of tab.rows) {
+      if (!r || r.sectorId == null) continue;
+      const id = String(r.sectorId);
+      if (index.has(id)) continue;
+      const pct = Number(r.changePct);
+      index.set(id, {
+        sectorId: id,
+        name: String(r.name || ''),
+        kind: String(r.kind || tab.key || ''),
+        changePct: Number.isFinite(pct) ? pct : null,
+      });
+    }
+  }
+  const ranks = st && st.ranks instanceof Map ? st.ranks : null;
+  if (ranks) {
+    for (const [kind, entry] of ranks) {
+      if (THEME_BOARD_EXCLUDED_KINDS.has(kind) || !entry || !Array.isArray(entry.rows)) continue;
+      for (const item of entry.rows) {
+        const row = item && item.row ? item.row : item;
+        if (!row) continue;
+        const id = String(row.bd_code || row.sectorId || '');
+        if (!id || index.has(id)) continue;
+        const pct = Number(row.bd_zdf);
+        index.set(id, {
+          sectorId: id,
+          name: String(row.bd_name || ''),
+          kind: String((item && item.kind) || kind),
+          changePct: Number.isFinite(pct) ? pct : null,
+        });
+      }
+    }
+  }
+  boardIndexCache = index;
+  boardIndexCacheKey = key;
+  return index;
+}
+
+function boardMemberCount(sectorId) {
+  const st = sector && sector.state ? sector.state : null;
+  const members = st && st.members instanceof Map ? st.members : null;
+  const list = members ? members.get(String(sectorId)) : null;
+  return Array.isArray(list) ? list.length : null;
+}
+
+function boardPctOf(boardId) {
+  if (boardId == null || boardId === '') return null;
+  const hit = sectorBoardIndex().get(String(boardId));
+  if (!hit) return null;
+  return Number.isFinite(hit.changePct) ? hit.changePct : null;
+}
+
+function findBoardByName(name) {
+  const key = String(name == null ? '' : name).trim();
+  if (!key) return null;
+  let affix = null;
+  for (const r of sectorBoardIndex().values()) {
+    const bn = String(r.name || '').trim();
+    if (!bn) continue;
+    if (bn === key) {
+      return {
+        boardId: r.sectorId,
+        boardName: bn,
+        kind: r.kind || null,
+        match: 'exact',
+        changePct: boardPctOf(r.sectorId),
+        constituentCount: boardMemberCount(r.sectorId),
+      };
+    }
+    if (!affix && (bn.includes(key) || key.includes(bn))) affix = r;
+  }
+  if (affix) {
+    return {
+      boardId: affix.sectorId,
+      boardName: String(affix.name || ''),
+      kind: affix.kind || null,
+      match: 'affix',
+      changePct: boardPctOf(affix.sectorId),
+      constituentCount: boardMemberCount(affix.sectorId),
+    };
+  }
+  return null;
+}
 
 export function getFeed(onPoll) {
   if (!feed) {
@@ -52,6 +151,19 @@ export function getHotpool() {
     hotpool = factories.createHotpool({ cacheDir: CACHE_DIR, logger: mobileLogger('hotpool') });
   }
   return hotpool;
+}
+
+/** 题材排行：需要板块缓存（members/boards），调用前先确保板块页已 poll 过。 */
+export function getThemeRanker() {
+  if (!themeRanker) {
+    themeRanker = themeRankLib.createThemeRanker({
+      cacheDir: CACHE_DIR,
+      logger: mobileLogger('theme'),
+      boardPctOf,
+      findBoardByName,
+    });
+  }
+  return themeRanker;
 }
 
 export function fetchQuotes(entries, timeoutMs = 8000) {

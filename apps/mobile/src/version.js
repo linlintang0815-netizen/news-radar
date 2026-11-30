@@ -8,5 +8,5 @@
  * 历史坑：v1.1 已发布，但设置页曾长期写死「版本 0.1.0」，
  * 导致用户无法从界面判断自己装的是修复前还是修复后的包。
  */
-export const APP_VERSION = '1.2';
+export const APP_VERSION = '1.3';
 export const RELEASE_URL = 'https://github.com/linlintang0815-netizen/news-radar/releases';

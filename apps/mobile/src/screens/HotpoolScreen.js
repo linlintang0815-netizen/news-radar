@@ -18,6 +18,7 @@ export default function HotpoolScreen({ styles }) {
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [expanded, setExpanded] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,6 +57,53 @@ export default function HotpoolScreen({ styles }) {
       </Text>
     </Card>
   );
+
+  const money = (v) => {
+    const n = Number(v) || 0;
+    const a = Math.abs(n);
+    if (a >= 1e8) return `${(n / 1e8).toFixed(2)}亿`;
+    if (a >= 1e4) return `${(n / 1e4).toFixed(0)}万`;
+    return n.toFixed(0);
+  };
+
+  const renderBillboard = ({ item, index }) => {
+    const key = String(item.code || item.tradeId || index);
+    const open = expanded[key] === true;
+    const buy = (item.buySeats || []).slice().sort((a, b) => (Number(b.net) || 0) - (Number(a.net) || 0));
+    const sell = (item.sellSeats || []).slice().sort((a, b) => (Number(a.net) || 0) - (Number(b.net) || 0));
+    const hasSeats = buy.length > 0 || sell.length > 0;
+    return (
+      <Card style={styles.card}>
+        <TouchableOpacity onPress={() => hasSeats && setExpanded((s) => ({ ...s, [key]: !open }))} disabled={!hasSeats}>
+          <View style={styles.row}>
+            <Text style={styles.name}>{item.name || item.code || '—'}</Text>
+            <ChangeText value={item.changePct} style={styles.num} />
+          </View>
+          <Text style={styles.meta}>
+            {item.code || ''}{item.stat ? ` · ${item.stat}` : ''}
+            {item.reason ? ` · ${item.reason}` : ''}
+            {hasSeats ? ` · 席位 ${buy.length + sell.length}${open ? '（收起）' : '（展开）'}` : ''}
+          </Text>
+        </TouchableOpacity>
+        {open && (
+          <View style={{ marginTop: 8 }}>
+            {buy.slice(0, 6).map((s) => (
+              <View key={`b-${s.deptCode || s.dept}`} style={styles.row}>
+                <Text style={styles.meta}>买 · {s.dept}</Text>
+                <Text style={styles.meta}>净 {money(s.net)}</Text>
+              </View>
+            ))}
+            {sell.slice(0, 6).map((s) => (
+              <View key={`s-${s.deptCode || s.dept}`} style={styles.row}>
+                <Text style={styles.meta}>卖 · {s.dept}</Text>
+                <Text style={styles.meta}>净 {money(s.net)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </Card>
+    );
+  };
 
   const renderLadder = () => {
     const ladder = payload.ladder || {};
@@ -132,7 +180,7 @@ export default function HotpoolScreen({ styles }) {
           data={items}
           keyExtractor={(it, i) => `${it.code || it.securityCode || i}`}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#2563eb" />}
-          renderItem={renderPool}
+          renderItem={tab === 'billboard' ? renderBillboard : renderPool}
           ListEmptyComponent={loading ? <ActivityIndicator style={{ marginTop: 40 }} /> : <Empty text={loaded ? '暂无数据' : '正在加载…'} />}
         />
       )}
